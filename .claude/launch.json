@@ -1,0 +1,37 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "astro-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "4321"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "astro-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4330"
+      ],
+      "port": 4330
+    },
+    {
+      "name": "doc-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/Lupo/AppData/Local/Temp/claude/ae86cb085b231d20/6092babf-703a-4b50-a0ca-9533a8d96a24/scratchpad/serve.mjs"
+      ],
+      "port": 4340
+    }
+  ]
+}
