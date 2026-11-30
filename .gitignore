@@ -7,3 +7,6 @@ dist/
 
 # Originales en alta calidad (se optimizan con npm run media)
 media-originales/
+
+# Configuracion local del editor
+.claude/
