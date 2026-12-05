@@ -15,7 +15,7 @@ export const playlayer = {
   youtubeId: '',
   /** Mientras no haya checkout: dónde escribir para comprarlo. */
   contactUrl: 'https://ig.me/m/augusto_lupo',
-  devices: 3,
+  devices: 2,
   offlineDays: 14,
 };
 
