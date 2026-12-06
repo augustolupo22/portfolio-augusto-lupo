@@ -1,25 +1,34 @@
 ---
-// Aviso de Playlayer en la portada: tarjeta flotante abajo a la derecha que aparece después de la intro.
-// Si la cierran, no vuelve a aparecer por 7 días (localStorage).
+// Aviso de Playlayer en la portada: popup de pantalla completa que aparece después de la intro.
+// Si lo cierran o entran a Playlayer, no vuelve a aparecer por 7 días (localStorage).
 import Icon from './Icon.astro';
-import { playlayer } from '../data/playlayer';
+import { playlayer, games } from '../data/playlayer';
 const visible = !playlayer.enDesarrollo;
+const covers = ['rueda', 'ruleta', 'tutti', 'palabra', 'pulsadores', 'ranking'];
 ---
 {visible && (
-  <aside class="pl-promo" data-pl-promo hidden aria-label="Playlayer ya está a la venta">
+  <div class="pl-promo" data-pl-promo hidden role="dialog" aria-modal="true" aria-labelledby="pl-promo-title">
+    <div class="backdrop" data-close></div>
+    <div class="glow" aria-hidden="true"></div>
     <button class="close" type="button" data-close aria-label="Cerrar aviso">×</button>
-    <a class="cover" href="/playlayer" tabindex="-1" aria-hidden="true">
-      <img src="/playlayer/juegos/rueda.svg" alt="" width="640" height="360" loading="lazy" />
-      <span class="new">Nuevo</span>
-    </a>
-    <div class="body">
-      <p class="logo"><i aria-hidden="true"></i>playlayer</p>
-      <p class="title">¡Ya está a la venta!</p>
-      <p class="text">Juegos en vivo para tu stream: 10 juegos con tu marca para vMix, OBS y Resolume.</p>
-      <p class="promo">¿Llenaste el formulario? Con tu código, el primer año sale {playlayer.promoPrice}.</p>
-      <a class="go" href="/playlayer">Conocé Playlayer <Icon name="arrow-right" /></a>
+    <div class="scroll">
+      <div class="grid" aria-hidden="true">
+        {covers.map((c, i) => <img src={`/playlayer/juegos/${c}.svg`} alt="" width="640" height="360" style={`--i:${i}`} />)}
+      </div>
+      <div class="content">
+        <p class="new"><i aria-hidden="true"></i>Nuevo · Ya está a la venta</p>
+        <p class="logo"><i aria-hidden="true"></i>playlayer</p>
+        <h2 id="pl-promo-title">Juegos en vivo<br />para tu <em>stream</em></h2>
+        <p class="text">{games.length} juegos con la gráfica de tu marca, listos para el aire en vMix, OBS y Resolume. Los manejás desde un panel y el público juega desde el celular.</p>
+        <p class="price"><strong>{playlayer.price}</strong> {playlayer.priceNote}</p>
+        <p class="promo">¿Llenaste el formulario? Con tu código, el primer año sale <strong>{playlayer.promoPrice}</strong>.</p>
+        <div class="actions">
+          <a class="go" href="/playlayer">Conocé Playlayer <Icon name="arrow-right" /></a>
+          <button class="later" type="button" data-close>Ahora no</button>
+        </div>
+      </div>
     </div>
-  </aside>
+  </div>
 )}
 
 <script>
@@ -28,41 +37,84 @@ const visible = !playlayer.enDesarrollo;
   const KEY = 'pl-promo-cerrado';
   const closedAt = Number(localStorage.getItem(KEY) || 0);
   if (box && Date.now() - closedAt > 7 * 864e5) {
+    let lastFocus: HTMLElement | null = null;
     const close = () => {
       box.classList.remove('is-in');
+      document.documentElement.classList.remove('pl-promo-open');
       localStorage.setItem(KEY, String(Date.now()));
-      setTimeout(() => (box.hidden = true), 400);
+      setTimeout(() => (box.hidden = true), 500);
+      lastFocus?.focus?.();
     };
-    box.querySelector('[data-close]')!.addEventListener('click', close);
-    box.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => localStorage.setItem(KEY, String(Date.now()))));
+    box.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+    box.querySelector('a')!.addEventListener('click', () => localStorage.setItem(KEY, String(Date.now())));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
-    introDone().then(() => setTimeout(() => { box.hidden = false; requestAnimationFrame(() => box.classList.add('is-in')); }, 2600));
+    introDone().then(() => setTimeout(() => {
+      lastFocus = document.activeElement as HTMLElement | null;
+      box.hidden = false;
+      document.documentElement.classList.add('pl-promo-open');
+      requestAnimationFrame(() => { box.classList.add('is-in'); box.querySelector<HTMLElement>('.go')!.focus({ preventScroll: true }); });
+    }, 1800));
   }
 </script>
 
 <style>
   @font-face { font-family: 'PL Sora'; font-weight: 100 800; font-display: swap; src: url('/playlayer/Sora.woff2') format('woff2'); }
-  .pl-promo { --pl: #2f5bff; position: fixed; z-index: 60; right: clamp(.75rem, 2vw, 1.5rem); bottom: clamp(.75rem, 2vw, 1.5rem); width: min(21rem, calc(100vw - 1.5rem));
-    border-radius: 1.1rem; overflow: hidden; border: 1px solid rgb(47 91 255 / .45); background: #0e0f13;
-    box-shadow: 0 24px 60px -20px rgb(0 0 0 / .9), 0 0 0 1px rgb(255 255 255 / .03), 0 18px 50px -24px rgb(47 91 255 / .8);
-    opacity: 0; transform: translateY(24px) scale(.97); transition: opacity .45s var(--ease-out), transform .6s var(--ease-out); }
-  .pl-promo.is-in { opacity: 1; transform: none; }
-  .cover { position: relative; display: block; aspect-ratio: 16 / 7; overflow: hidden; background: #0b0b0d; }
-  .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
-  .pl-promo:hover .cover img { transform: scale(1.04); }
-  .new { position: absolute; left: .8rem; top: .8rem; padding: .25rem .6rem; border-radius: 99px; background: var(--pl); color: #fff; font: 600 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase; box-shadow: 0 0 18px rgb(47 91 255 / .8); }
-  .close { position: absolute; z-index: 1; right: .6rem; top: .6rem; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / .18); background: rgb(10 10 12 / .7); color: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
-  .close:hover { background: rgb(30 30 34 / .9); }
-  .body { padding: 1rem 1.15rem 1.15rem; }
-  .logo { display: inline-flex; align-items: center; gap: .35em; font: 800 1.35rem/1 'PL Sora', var(--sans); letter-spacing: -.045em; color: #fff; }
+  :global(html.pl-promo-open) { overflow: hidden; }
+  .pl-promo { --pl: #2f5bff; position: fixed; inset: 0; z-index: 90; opacity: 0; transition: opacity .5s var(--ease-out); }
+  .pl-promo.is-in { opacity: 1; }
+  .pl-promo a, .pl-promo button { text-decoration: none; }
+  .backdrop { position: absolute; inset: 0; background: rgb(6 7 10 / .95); backdrop-filter: blur(14px); }
+  .glow { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(50% 60% at 15% 20%, rgb(47 91 255 / .38), transparent 70%), radial-gradient(45% 55% at 90% 95%, rgb(47 91 255 / .25), transparent 70%); }
+  .scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; display: grid; place-items: center; padding: clamp(1rem, 4vw, 3rem); pointer-events: none; }
+
+  .grid { position: absolute; right: -4vw; top: 50%; width: min(52vw, 900px); display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem;
+    transform: translateY(-50%) rotate(-6deg); }
+  .grid img { width: 100%; border-radius: 1rem; border: 1px solid #2a2a31; box-shadow: 0 30px 60px -24px #000; opacity: 0; transform: translateY(40px) scale(.95);
+    transition: opacity .8s var(--ease-out), transform 1s var(--ease-out); transition-delay: calc(var(--i) * 90ms + 200ms); }
+  .is-in .grid img { opacity: .92; transform: none; }
+
+  .content { position: relative; width: min(76rem, 100%); }
+  .content > * { pointer-events: auto; max-width: 38rem; opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease-out), transform .9s var(--ease-out); }
+  .is-in .content > * { opacity: 1; transform: none; }
+  .is-in .content > :nth-child(2) { transition-delay: .08s; } .is-in .content > :nth-child(3) { transition-delay: .16s; }
+  .is-in .content > :nth-child(4) { transition-delay: .24s; } .is-in .content > :nth-child(5) { transition-delay: .3s; }
+  .is-in .content > :nth-child(6) { transition-delay: .36s; } .is-in .content > :nth-child(7) { transition-delay: .42s; }
+
+  .new { display: inline-flex; align-items: center; gap: .6rem; padding: .45rem 1rem; border-radius: 99px; background: var(--pl); color: #fff;
+    font: 600 .8rem var(--mono); letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 0 30px rgb(47 91 255 / .7); }
+  .new i { width: .5rem; height: .5rem; border-radius: 50%; background: #fff; animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .logo { display: flex; align-items: center; gap: .35em; margin-top: 1.6rem; font: 800 clamp(2.2rem, 5vw, 3.6rem)/1 'PL Sora', var(--sans); letter-spacing: -.045em; color: #fff; }
   .logo i { width: 1.1em; height: 1.1em; border-radius: 50%; border: .12em solid currentColor; display: inline-grid; place-items: center; }
   .logo i::after { content: ''; width: .38em; height: .38em; border-radius: 50%; background: var(--pl); box-shadow: 0 0 .5em var(--pl); }
-  .title { margin-top: .7rem; font: 700 1.2rem/1.2 'PL Sora', var(--sans); letter-spacing: -.02em; color: #fff; }
-  .text { margin-top: .35rem; color: var(--muted); font-size: .92rem; line-height: 1.45; }
-  .promo { margin-top: .6rem; padding: .5rem .65rem; border-radius: .6rem; background: rgb(47 91 255 / .12); color: #c9d4ff; font-size: .82rem; line-height: 1.4; }
-  .pl-promo a { text-decoration: none; }
-  @media (max-width: 640px) { .cover { display: none; } .close { top: .5rem; } .body { padding: .9rem 1rem 1rem; } .title { margin-top: .5rem; font-size: 1.05rem; } }
-  .go { display: flex; justify-content: center; align-items: center; gap: .45rem; margin-top: .9rem; padding: .7rem 1rem; border-radius: .75rem; background: var(--pl); color: #fff; font-weight: 600; box-shadow: 0 12px 30px -12px rgb(47 91 255 / .95); transition: background .2s; }
-  .go:hover { background: #4870ff; }
-  @media (prefers-reduced-motion: reduce) { .pl-promo { transition: opacity .2s; transform: none; } }
+  h2 { margin-top: 1.4rem; font: 800 clamp(2.4rem, 6.4vw, 5.2rem)/1 'PL Sora', var(--sans); letter-spacing: -.04em; color: #fff; }
+  h2 em { font-style: normal; color: #9db2ff; }
+  .text { margin-top: 1.3rem; color: #c8ccd6; font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.5; }
+  .price { margin-top: 1.4rem; color: var(--muted); }
+  .price strong { font: 800 1.7rem 'PL Sora', var(--sans); color: #fff; margin-right: .3rem; }
+  .promo { margin-top: .8rem; padding: .7rem .95rem; width: fit-content; border-radius: .75rem; border: 1px solid rgb(47 91 255 / .4); background: rgb(47 91 255 / .14); color: #dbe2ff; }
+  .promo strong { color: #fff; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1.8rem; }
+  .go { display: inline-flex; align-items: center; gap: .55rem; padding: 1rem 1.7rem; border-radius: .9rem; background: var(--pl); color: #fff; font-weight: 700; font-size: 1.1rem;
+    box-shadow: 0 16px 40px -12px rgb(47 91 255 / .95); transition: background .2s, transform .3s var(--ease-out); }
+  .go:hover { background: #4870ff; transform: translateY(-2px); }
+  .later { padding: 1rem 1.3rem; border-radius: .9rem; border: 1px solid rgb(255 255 255 / .18); background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+  .later:hover { color: #fff; border-color: rgb(255 255 255 / .35); }
+  .close { position: absolute; z-index: 2; right: clamp(.8rem, 2.5vw, 2rem); top: clamp(.8rem, 2.5vw, 2rem); width: 3rem; height: 3rem; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / .2); background: rgb(20 20 24 / .8); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .close:hover { background: rgb(40 40 46 / .9); }
+
+  @media (max-width: 900px) {
+    .scroll { display: block; padding-top: 4.5rem; }
+    .grid { position: relative; right: auto; top: auto; width: 100%; max-width: 30rem; margin: 0 auto 2rem; transform: rotate(-4deg); grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    .grid img { border-radius: .6rem; }
+    .grid img:nth-child(n+4) { display: none; }
+    .content { margin: 0 auto; }
+    .logo { margin-top: 1.2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grid img, .content > * { transition: opacity .3s; transform: none; }
+    .new i { animation: none; }
+  }
 </style>
