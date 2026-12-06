@@ -65,7 +65,7 @@ export const profile = {
     },
     {
       name: 'Playlayer', status: 'En desarrollo', url: '/playlayer', linkLabel: 'Conocer Playlayer',
-      description: 'Juegos en vivo para streams: nueve juegos con gráfica lista para el aire, manejados desde un panel, para vMix, OBS y Resolume.',
+      description: 'Juegos en vivo para streams: diez juegos con gráfica lista para el aire, manejados desde un panel, para vMix, OBS y Resolume.',
     },
   ] as OwnProject[],
 

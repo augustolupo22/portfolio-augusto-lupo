@@ -24,7 +24,7 @@ const software = [
   { name: 'Resolume', text: 'La gráfica llega por NDI o Spout con transparencia, desde OBS o vMix.' },
 ];
 const delivery = [
-  { title: 'Comprás', text: 'Pagás con tarjeta en la tienda segura de Polar, desde cualquier país.' },
+  { title: 'Comprás', text: 'Pagás la licencia anual con tarjeta en la tienda segura de Polar, desde cualquier país.' },
   { title: 'Te llega tu acceso', text: 'Recibís un mail. En tu cuenta de la tienda están tu clave de licencia y la descarga de Playlayer.' },
   { title: 'Lo instalás', text: 'Descomprimís la carpeta y hacés doble clic en "Crear icono en el escritorio". No hace falta instalar nada más.' },
   { title: 'Pegás tu clave', text: `Abrís Playlayer, pegás la clave y queda activado. Vale para ${playlayer.devices} PCs, y cuando cambiás de PC liberás la anterior.` },
@@ -32,13 +32,15 @@ const delivery = [
 const faqs = [
   { q: '¿Qué necesito?', a: 'Una PC con Windows 10 u 11 y tu programa de transmisión: vMix, OBS o Resolume. Playlayer trae todo lo que necesita para funcionar.' },
   { q: '¿Necesito internet?', a: `Solo para activar la licencia la primera vez. Después funciona en redes cerradas: se comprueba sola cuando hay conexión y aguanta hasta ${playlayer.offlineDays} días sin internet.` },
+  { q: '¿Cómo es el pago?', a: `Es una licencia anual de ${playlayer.price}. Se renueva sola cada año por ${playlayer.renewal.replace(' por año', '')} y la podés cancelar cuando quieras desde tu cuenta de la tienda: seguís usándolo hasta el final del año que pagaste. Si no la renovás, Playlayer vuelve a mostrar la marca "versión de prueba" hasta que la renueves.` },
+  { q: 'Completé el formulario, ¿tengo descuento?', a: `Sí. Te llega un código personal por mail: con ese código el primer año te queda en ${playlayer.promoPrice}. La renovación es de ${playlayer.renewal}. El código sirve para una sola compra.` },
   { q: '¿En cuántas PCs lo puedo usar?', a: `En ${playlayer.devices} con la misma licencia. Si cambiás una, la liberás desde Playlayer o desde tu cuenta de la tienda y activás la nueva.` },
   { q: '¿Los participantes tienen que instalar algo?', a: 'No. Entran desde el navegador del celular escaneando un código QR.' },
   { q: '¿Puedo usar los colores y las tipografías de mi programa?', a: 'Sí. Podés crear varias marcas (por ejemplo, una por programa) e importar el manual de marca. Los colores de acierto, pasa y fallo se mantienen para que el juego se entienda.' },
   { q: '¿Lo puedo probar antes?', a: 'Acá arriba podés jugar una versión de Letra a Letra en el navegador. Sin licencia, la app funciona completa pero con la marca "versión de prueba" en la gráfica.' },
 ];
 ---
-<Layout title="Playlayer | Juegos en vivo para streams · Augusto Lupo" description="Playlayer: nueve juegos con gráfica lista para el aire, para vMix, OBS y Resolume. Creado por Augusto Lupo." section="portfolio">
+<Layout title="Playlayer | Juegos en vivo para streams · Augusto Lupo" description="Playlayer: diez juegos con gráfica lista para el aire, para vMix, OBS y Resolume. Creado por Augusto Lupo." section="portfolio">
   <div class="pl">
     <!-- Portada -->
     <section class="shell hero">
@@ -51,14 +53,14 @@ const faqs = [
           {enDesarrollo && <p class="wip-badge"><i aria-hidden="true"></i>En desarrollo · Todavía no está a la venta</p>}
           <h1 class="logo"><i aria-hidden="true"></i>playlayer</h1>
           <p class="tagline">Juegos en vivo para tu stream, listos para el aire.</p>
-          <p class="lead">Nueve juegos con su gráfica, manejados desde un panel. Salen en vMix, OBS o Resolume con fondo transparente y con los colores de tu marca.</p>
+          <p class="lead">Diez juegos con su gráfica, manejados desde un panel. Salen en vMix, OBS o Resolume con fondo transparente y con los colores de tu marca.</p>
           <div class="ctas">
             <a class="btn btn-pl" href={buyUrl} {...buyExternal}>{buyLabel} <Icon name="arrow-right" /></a>
             <a class="btn" href="#demo">Probar la demo</a>
           </div>
           {!enDesarrollo && playlayer.price && <p class="price-inline"><strong>{playlayer.price}</strong> {playlayer.priceNote}</p>}
           <ul class="chips" aria-label="En resumen">
-            <li class="chip">9 juegos</li><li class="chip">vMix · OBS · Resolume</li>
+            <li class="chip">10 juegos</li><li class="chip">vMix · OBS · Resolume</li>
             <li class="chip">Windows 10 y 11</li><li class="chip">Licencia para {playlayer.devices} PCs</li>
           </ul>
         </div>
@@ -118,7 +120,7 @@ const faqs = [
     <!-- Juegos -->
     <section class="shell block">
       <p class="eyebrow">Incluye</p>
-      <h2>Nueve juegos</h2>
+      <h2>Diez juegos</h2>
       <ul class="games">
         {games.map(g => (
           <li class="card card-hover game" data-reveal>
@@ -164,17 +166,18 @@ const faqs = [
         <div class="card buy" data-reveal="scale">
           <h3 class="logo small"><i aria-hidden="true"></i>playlayer</h3>
           {enDesarrollo ? <p class="muted">Está en desarrollo. Escribime y te aviso cuando salga a la venta.</p>
-            : playlayer.price ? <p class="price"><strong>{playlayer.price}</strong><span class="muted">{playlayer.priceNote}</span></p>
+            : playlayer.price ? <><p class="price"><strong>{playlayer.price}</strong><span class="muted">{playlayer.priceNote}</span></p>
+              {playlayer.promoPrice && <p class="muted promo">¿Completaste el formulario? Con tu código, el primer año te queda en <strong>{playlayer.promoPrice}</strong>.</p>}</>
             : <p class="muted">Escribime y te paso el precio y cómo comprarlo.</p>}
           <ul class="incl">
-            <li><Icon name="check" /> Los 9 juegos con su gráfica</li>
-            <li><Icon name="check" /> Licencia para {playlayer.devices} PCs</li>
+            <li><Icon name="check" /> Los 10 juegos con su gráfica</li>
+            <li><Icon name="check" /> Licencia anual para {playlayer.devices} PCs</li>
             <li><Icon name="check" /> vMix, OBS y Resolume</li>
             <li><Icon name="check" /> Marcas, tipografías y grabación en .mov</li>
             <li><Icon name="check" /> Funciona sin internet después de activarlo</li>
           </ul>
           <a class="btn btn-pl wide" href={buyUrl} {...buyExternal}>{buyLabel} <Icon name="arrow-right" /></a>
-          <p class="fine muted">{enDesarrollo ? 'Te respondo por Instagram.' : playlayer.checkoutUrl ? 'Pago seguro con Polar. Recibís la clave y la descarga al instante.' : 'Te respondo por Instagram.'}</p>
+          <p class="fine muted">{enDesarrollo ? 'Te respondo por Instagram.' : playlayer.checkoutUrl ? 'Pago seguro con Polar. Recibís la clave y la descarga al instante. Cancelás cuando quieras.' : 'Te respondo por Instagram.'}</p>
         </div>
       </div>
     </section>
@@ -309,6 +312,7 @@ const faqs = [
   .timeline p { font-size: .93rem; margin-top: .15rem; }
   .buy { padding: 1.6rem; border-color: rgb(47 91 255 / .45); }
   .price strong { font: 800 2.4rem/1 var(--display); display: block; } .price span { font-size: .9rem; }
+  .promo { font-size: .9rem; margin: -.4rem 0 1rem; } .promo strong { color: var(--text); }
   .incl { list-style: none; padding: 0; margin: 1.1rem 0 1.4rem; display: flex; flex-direction: column; gap: .55rem; font-size: .93rem; }
   .incl li { display: flex; gap: .55rem; align-items: center; } .incl :global(svg) { color: #86efac; flex: none; }
   .wide { width: 100%; justify-content: center; }

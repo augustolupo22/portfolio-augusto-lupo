@@ -8,9 +8,13 @@ export const playlayer = {
   /** Link de checkout del producto en Polar (por ejemplo https://buy.polar.sh/polar_cl_…). */
   checkoutUrl: '',
   /** Precio tal cual se muestra (por ejemplo 'USD 49'). Vacío = no se muestra. */
-  price: '',
+  price: 'USD 25',
   /** Detalle bajo el precio (por ejemplo 'Pago único'). */
-  priceNote: '',
+  priceNote: 'por año · se renueva solo',
+  /** Precio con el código personal del formulario (solo el primer año). */
+  promoPrice: 'USD 15',
+  /** Renovación anual, igual para todos. */
+  renewal: 'USD 25 por año',
   /** Video de presentación en YouTube (solo el ID). Vacío = no se muestra. */
   youtubeId: '',
   /** Mientras no haya checkout: dónde escribir para comprarlo. */
@@ -29,4 +33,5 @@ export const games = [
   { id: 'tutti', name: 'Tutti Frutti', text: 'Letra al azar, categorías y reloj. Cargás y corregís: los puntos salen solos.' },
   { id: 'imagen', name: 'Imagen tapada', text: 'Una foto que se destapa por piezas o se despixela: cuanto antes la adivinan, más puntos.' },
   { id: 'pistas', name: 'Pistas en cuenta regresiva', text: 'Pistas que se revelan de a una: cuantas menos hacen falta, más puntos.' },
+  { id: 'ranking', name: 'Ranking', text: 'Un top con texto y foto: revelás los puestos de a uno o los reordenás en vivo.' },
 ];
