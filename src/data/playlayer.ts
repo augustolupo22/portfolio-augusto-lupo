@@ -4,9 +4,9 @@
 
 export const playlayer = {
   /** true = todavía en desarrollo: se muestra el aviso y el botón pide que le avisen en vez de comprar. */
-  enDesarrollo: true,
+  enDesarrollo: false,
   /** Link de checkout del producto en Polar (por ejemplo https://buy.polar.sh/polar_cl_…). */
-  checkoutUrl: '',
+  checkoutUrl: 'https://buy.polar.sh/polar_cl_1jyflUzAKQQzva81bhwjX6W4fvVGGGjqgiok54EuML5',
   /** Precio tal cual se muestra (por ejemplo 'USD 49'). Vacío = no se muestra. */
   price: 'USD 25',
   /** Detalle bajo el precio (por ejemplo 'Pago único'). */
