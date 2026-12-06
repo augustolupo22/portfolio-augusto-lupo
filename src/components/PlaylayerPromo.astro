@@ -1,0 +1,68 @@
+---
+// Aviso de Playlayer en la portada: tarjeta flotante abajo a la derecha que aparece después de la intro.
+// Si la cierran, no vuelve a aparecer por 7 días (localStorage).
+import Icon from './Icon.astro';
+import { playlayer } from '../data/playlayer';
+const visible = !playlayer.enDesarrollo;
+---
+{visible && (
+  <aside class="pl-promo" data-pl-promo hidden aria-label="Playlayer ya está a la venta">
+    <button class="close" type="button" data-close aria-label="Cerrar aviso">×</button>
+    <a class="cover" href="/playlayer" tabindex="-1" aria-hidden="true">
+      <img src="/playlayer/juegos/rueda.svg" alt="" width="640" height="360" loading="lazy" />
+      <span class="new">Nuevo</span>
+    </a>
+    <div class="body">
+      <p class="logo"><i aria-hidden="true"></i>playlayer</p>
+      <p class="title">¡Ya está a la venta!</p>
+      <p class="text">Juegos en vivo para tu stream: 10 juegos con tu marca para vMix, OBS y Resolume.</p>
+      <p class="promo">¿Llenaste el formulario? Con tu código, el primer año sale {playlayer.promoPrice}.</p>
+      <a class="go" href="/playlayer">Conocé Playlayer <Icon name="arrow-right" /></a>
+    </div>
+  </aside>
+)}
+
+<script>
+  import { introDone } from '../scripts/loader';
+  const box = document.querySelector<HTMLElement>('[data-pl-promo]');
+  const KEY = 'pl-promo-cerrado';
+  const closedAt = Number(localStorage.getItem(KEY) || 0);
+  if (box && Date.now() - closedAt > 7 * 864e5) {
+    const close = () => {
+      box.classList.remove('is-in');
+      localStorage.setItem(KEY, String(Date.now()));
+      setTimeout(() => (box.hidden = true), 400);
+    };
+    box.querySelector('[data-close]')!.addEventListener('click', close);
+    box.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => localStorage.setItem(KEY, String(Date.now()))));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
+    introDone().then(() => setTimeout(() => { box.hidden = false; requestAnimationFrame(() => box.classList.add('is-in')); }, 2600));
+  }
+</script>
+
+<style>
+  @font-face { font-family: 'PL Sora'; font-weight: 100 800; font-display: swap; src: url('/playlayer/Sora.woff2') format('woff2'); }
+  .pl-promo { --pl: #2f5bff; position: fixed; z-index: 60; right: clamp(.75rem, 2vw, 1.5rem); bottom: clamp(.75rem, 2vw, 1.5rem); width: min(21rem, calc(100vw - 1.5rem));
+    border-radius: 1.1rem; overflow: hidden; border: 1px solid rgb(47 91 255 / .45); background: #0e0f13;
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / .9), 0 0 0 1px rgb(255 255 255 / .03), 0 18px 50px -24px rgb(47 91 255 / .8);
+    opacity: 0; transform: translateY(24px) scale(.97); transition: opacity .45s var(--ease-out), transform .6s var(--ease-out); }
+  .pl-promo.is-in { opacity: 1; transform: none; }
+  .cover { position: relative; display: block; aspect-ratio: 16 / 7; overflow: hidden; background: #0b0b0d; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+  .pl-promo:hover .cover img { transform: scale(1.04); }
+  .new { position: absolute; left: .8rem; top: .8rem; padding: .25rem .6rem; border-radius: 99px; background: var(--pl); color: #fff; font: 600 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase; box-shadow: 0 0 18px rgb(47 91 255 / .8); }
+  .close { position: absolute; z-index: 1; right: .6rem; top: .6rem; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / .18); background: rgb(10 10 12 / .7); color: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+  .close:hover { background: rgb(30 30 34 / .9); }
+  .body { padding: 1rem 1.15rem 1.15rem; }
+  .logo { display: inline-flex; align-items: center; gap: .35em; font: 800 1.35rem/1 'PL Sora', var(--sans); letter-spacing: -.045em; color: #fff; }
+  .logo i { width: 1.1em; height: 1.1em; border-radius: 50%; border: .12em solid currentColor; display: inline-grid; place-items: center; }
+  .logo i::after { content: ''; width: .38em; height: .38em; border-radius: 50%; background: var(--pl); box-shadow: 0 0 .5em var(--pl); }
+  .title { margin-top: .7rem; font: 700 1.2rem/1.2 'PL Sora', var(--sans); letter-spacing: -.02em; color: #fff; }
+  .text { margin-top: .35rem; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+  .promo { margin-top: .6rem; padding: .5rem .65rem; border-radius: .6rem; background: rgb(47 91 255 / .12); color: #c9d4ff; font-size: .82rem; line-height: 1.4; }
+  .pl-promo a { text-decoration: none; }
+  @media (max-width: 640px) { .cover { display: none; } .close { top: .5rem; } .body { padding: .9rem 1rem 1rem; } .title { margin-top: .5rem; font-size: 1.05rem; } }
+  .go { display: flex; justify-content: center; align-items: center; gap: .45rem; margin-top: .9rem; padding: .7rem 1rem; border-radius: .75rem; background: var(--pl); color: #fff; font-weight: 600; box-shadow: 0 12px 30px -12px rgb(47 91 255 / .95); transition: background .2s; }
+  .go:hover { background: #4870ff; }
+  @media (prefers-reduced-motion: reduce) { .pl-promo { transition: opacity .2s; transform: none; } }
+</style>
