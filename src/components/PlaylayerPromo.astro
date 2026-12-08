@@ -1,6 +1,6 @@
 ---
 // Aviso de Playlayer en la portada: popup centrado (con el portfolio visible detrás) que aparece después de la intro.
-// Aparece en cada visita nueva. Si lo cierran o entran a Playlayer, no vuelve a salir hasta la próxima visita (sessionStorage).
+// Aparece cada vez que se carga la portada.
 import Icon from './Icon.astro';
 import { playlayer, games } from '../data/playlayer';
 const visible = !playlayer.enDesarrollo;
@@ -34,23 +34,18 @@ const covers = ['rueda', 'ruleta', 'tutti', 'palabra'];
 <script>
   import { introDone } from '../scripts/loader';
   const box = document.querySelector<HTMLElement>('[data-pl-promo]');
-  const KEY = 'pl-promo-visto';
-  const store = { get: () => { try { return sessionStorage.getItem(KEY); } catch { return null; } },
-    set: () => { try { sessionStorage.setItem(KEY, '1'); } catch { /* sin almacenamiento */ } } };
   try { localStorage.removeItem('pl-promo-cerrado'); } catch { /* limpia la marca vieja de 7 días */ }
-  if (box && !store.get()) {
+  if (box) {
     let lastFocus: HTMLElement | null = null;
     const badge = document.querySelector<HTMLElement>('.badge-layer');
     const close = () => {
       box.classList.remove('is-in');
       document.documentElement.classList.remove('pl-promo-open');
       if (badge) badge.style.visibility = '';
-      store.set();
       setTimeout(() => (box.hidden = true), 500);
       lastFocus?.focus?.();
     };
     box.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-    box.querySelector('a')!.addEventListener('click', store.set);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
     introDone().then(() => setTimeout(() => {
       lastFocus = document.activeElement as HTMLElement | null;
