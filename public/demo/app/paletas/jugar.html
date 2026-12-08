@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generado por stream-juegos/scripts/demo-web.js: no editar acá. -->
+<script src="/demo/app/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Paletas</title>
+<link rel="stylesheet" href="/demo/app/theme.css">
+<script src="/demo/app/theme.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: var(--font); font-weight: 800; background: var(--bg); color: var(--text); display: flex; flex-direction: column; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+  #join { margin: auto; padding: 24px; width: 100%; max-width: 420px; text-align: center; }
+  #join img { width: 70%; margin-bottom: 28px; }
+  #join input { width: 100%; font-size: 24px; padding: 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--text); font-family: inherit; font-weight: 800; text-align: center; user-select: text; -webkit-user-select: text; }
+  #join button { width: 100%; margin-top: 14px; font-size: 24px; padding: 16px; border: 0; border-radius: 12px; background: var(--brand); color: var(--on-brand); font-family: inherit; font-weight: 800; }
+  #play { display: none; flex: 1; flex-direction: column; padding: 16px; gap: 12px; min-height: 0; }
+  #top { display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
+  #top a { color: var(--muted); font-size: 14px; font-weight: 400; }
+  #text { font-size: 24px; line-height: 1.1; text-align: center; padding: 6px 0; }
+  #opts { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  #opts button { flex: 1; min-height: 0; border: 5px solid transparent; border-radius: 22px; font-family: inherit; font-weight: 800; font-size: 9vw; color: #fff; text-transform: uppercase; touch-action: manipulation; opacity: .9; overflow-wrap: anywhere; padding: 0 10px; line-height: 1; }
+  #opts button.dark { color: var(--on-pass); }
+  #opts button.sel { border-color: #fff; opacity: 1; box-shadow: 0 0 0 6px rgba(255,255,255,.25); }
+  #opts.picked button:not(.sel) { opacity: .28; }
+  #opts.locked button { pointer-events: none; }
+  #hint { text-align: center; color: var(--muted); font-weight: 400; min-height: 22px; }
+</style>
+</head>
+<body>
+<form id="join">
+  <div class="pl-logo" style="font-size:34px;margin-bottom:28px"><i></i>playlayer</div>
+  <input id="name" maxlength="20" placeholder="Tu nombre" autocomplete="off" required>
+  <button>Entrar</button>
+</form>
+<div id="play">
+  <div id="top"><span id="me"></span><a href="#" id="leave">cambiar nombre</a></div>
+  <div id="text"></div>
+  <div id="opts"></div>
+  <div id="hint"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const API = '/api/games/paletas';
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+// Mismo celular = mismo talento (y el mismo nombre que usó en Pulsadores)
+let myId = store.get('pulsador-id');
+if (!myId) { myId = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('pulsador-id', myId); }
+let myName = store.get('pulsador-nombre') || '';
+let joined = false, state = null, optsKey = null;
+const act = (type, extra) => fetch(API + '/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...extra, type }) });
+const isLight = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 165; };
+
+$('name').value = myName;
+$('join').onsubmit = (e) => {
+  e.preventDefault();
+  myName = $('name').value.trim();
+  if (!myName) return;
+  store.set('pulsador-nombre', myName);
+  joined = true;
+  act('join', { id: myId, name: myName });
+};
+$('leave').onclick = (e) => { e.preventDefault(); joined = false; render(); };
+$('opts').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('button');
+  if (!b || !state || !state.open || state.revealed.includes(myId)) return;
+  act('choose', { id: myId, option: Number(b.dataset.opt) });
+  if (navigator.vibrate) navigator.vibrate(40);
+});
+
+function render() {
+  const me = state && state.players.find((p) => p.id === myId);
+  const inGame = joined && me;
+  $('join').style.display = inGame ? 'none' : 'block';
+  $('play').style.display = inGame ? 'flex' : 'none';
+  if (!inGame) return;
+  $('me').textContent = me.name;
+  $('text').textContent = state.text;
+  const key = state.options.map((o) => o.label + o.color).join('|');
+  if (key !== optsKey) {
+    optsKey = key;
+    $('opts').innerHTML = state.options.map((o, i) => `<button data-opt="${i}" class="${isLight(o.color) ? 'dark' : ''}" style="background:${o.color}">${esc(o.label)}</button>`).join('');
+  }
+  const shown = state.revealed.includes(myId), locked = !state.open || shown;
+  [...$('opts').children].forEach((b, i) => b.classList.toggle('sel', me.choice === i));
+  $('opts').className = (me.choice !== null ? 'picked ' : '') + (locked ? 'locked' : '');
+  $('hint').textContent = shown ? 'Tu paleta ya está al aire' : !state.open ? (me.choice === null ? 'La elección está cerrada' : 'Elección cerrada: tu paleta quedó guardada')
+    : me.choice === null ? 'Tocá tu opción. Nadie la ve hasta que se revela.' : 'Elegiste. Podés cambiar hasta que se cierre.';
+}
+
+function onState(data) {
+  state = data;
+  if (!joined && myName && state.players.some((p) => p.id === myId)) joined = true; // ya había entrado antes
+  render();
+}
+// En la red local el estado llega al instante (eventos). Por internet (túnel) se consulta cada medio segundo.
+if (/\.trycloudflare\.com$/i.test(location.hostname)) {
+  const poll = async () => {
+    try { onState(await (await fetch(`${API}/state?player=${encodeURIComponent(myId)}`, { cache: 'no-store' })).json()); } catch {}
+    setTimeout(poll, 500);
+  };
+  poll();
+} else {
+  const es = new EventSource(`${API}/events?player=${encodeURIComponent(myId)}`);
+  es.onmessage = (e) => onState(JSON.parse(e.data));
+  es.addEventListener('theme', (e) => applyProgram(JSON.parse(e.data)));
+}
+</script>
+</body>
+</html>

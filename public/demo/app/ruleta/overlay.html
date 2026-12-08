@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generado por stream-juegos/scripts/demo-web.js: no editar acá. -->
+<script src="/demo/app/shim.js"></script>
+<meta charset="utf-8">
+<title>Overlay - Ruleta</title>
+<link rel="stylesheet" href="/demo/app/theme.css">
+<link rel="stylesheet" href="/demo/app/lib/overlay.css">
+<script src="/demo/app/theme.js"></script>
+<script src="/demo/app/lib/client.js"></script>
+<script src="/demo/app/ruleta/wheel.js"></script>
+<style>
+  #wheel { position: absolute; left: 580px; top: 70px; width: 760px; height: 760px; filter: drop-shadow(-6px 6px 0 rgba(0,0,0,.5));
+    transform-origin: 50% 0; transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+  /* Con una pregunta en pantalla, la ruleta se achica y sube para dejarle lugar abajo */
+  #stage.asking #wheel { transform: translateY(-40px) scale(.6); }
+  #winner .tag { font-size: 34px; }
+  #winnerName { font-size: 80px; line-height: 1; }
+
+  #quiz { position: absolute; left: 230px; width: 1460px; top: 520px; display: flex; flex-direction: column; gap: 18px; transition: opacity .35s, transform .35s; }
+  #quiz .qhead { display: flex; align-items: stretch; overflow: hidden; min-height: 170px; }
+  #quiz .qcat { flex: none; width: 250px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px;
+    font-size: 34px; line-height: 1; color: #fff; }
+  #quiz .qcat.dark { color: #111318; }
+  #quiz .qtext { flex: 1; display: flex; align-items: center; padding: 18px 36px; font-size: 52px; line-height: 1.05; }
+  #quiz .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  #quiz .opt { display: flex; align-items: center; gap: 18px; min-height: 96px; padding: 10px 26px 10px 12px; font-size: 38px; line-height: 1;
+    transition: background .3s, color .3s, opacity .3s, transform .3s; }
+  #quiz .opt .l { flex: none; width: 70px; height: 70px; border-radius: calc(var(--box-radius) * .7); display: grid; place-items: center;
+    background: var(--brand); color: var(--on-brand); font-size: 40px; }
+  #quiz .opt.picked { background: var(--brand); color: var(--on-brand); transform: scale(1.03); }
+  #quiz .opt.picked .l { background: var(--box); color: var(--brand-on-box); }
+  #quiz .opt.right { background: var(--ok); color: #fff; transform: scale(1.05); }
+  #quiz .opt.right .l { background: #fff; color: var(--ok); }
+  #quiz .opt.wrong { background: var(--bad); color: #fff; }
+  #quiz .opt.wrong .l { background: #fff; color: var(--bad); }
+  #quiz .opt.dim { opacity: .45; }
+  #quiz .answer { align-self: center; padding: 16px 40px; font-size: 48px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wheel" data-piece="ruleta"></div>
+  <div id="winner" class="box zocalo gone" data-piece="ganador">
+    <div class="tag display">Salió</div>
+    <div class="body"><div id="winnerName"></div></div>
+  </div>
+  <div id="marcador" class="scoreboard" data-piece="marcador" style="left: 50px; top: 60px;"></div>
+  <div id="quiz" class="gone" data-piece="pregunta">
+    <div class="qhead box"><div class="qcat display" id="qCat"></div><div class="qtext display" id="qText"></div></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="answer pill display" id="qAnswer" hidden></div>
+  </div>
+</div>
+<script>
+const { initOverlay, replay, esc, $ } = Stream;
+const updateWheel = RuletaWheel($('wheel'));
+const light = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 160; };
+let lastWinner = null, lastQ = null;
+initOverlay('ruleta', (s) => {
+  updateWheel(s);
+  // Marcador: solo en el modo de preguntas
+  $('marcador').style.display = s.mode === 'preguntas' ? '' : 'none';
+  if (s.mode === 'preguntas') Stream.scoreboard($('marcador'), s);
+  // Resultado del sorteo (en preguntas, la categoría ya se ve en la pregunta)
+  const q = s.mode === 'preguntas' ? s.question : null;
+  $('winner').classList.toggle('gone', !s.winner || !!q);
+  if (s.winner) {
+    $('winnerName').textContent = s.winner;
+    if (lastWinner !== s.spinSeq) replay($('winnerName'), 'popin');
+    lastWinner = s.spinSeq;
+  }
+  // Pregunta con sus opciones
+  $('stage').classList.toggle('asking', !!q);
+  $('quiz').classList.toggle('gone', !q);
+  if (!q) { lastQ = null; return; }
+  $('qCat').textContent = q.cat;
+  $('qCat').style.background = q.color;
+  $('qCat').classList.toggle('dark', light(q.color));
+  $('qText').textContent = q.q;
+  $('qText').style.fontSize = q.q.length > 90 ? '40px' : q.q.length > 55 ? '46px' : '';
+  $('qOpts').innerHTML = q.options.map((o, i) => {
+    const cls = s.revealed ? (i === q.correct ? 'right' : i === s.picked ? 'wrong' : 'dim') : i === s.picked ? 'picked' : '';
+    return `<div class="opt box ${cls}"><span class="l display">${'ABCD'[i]}</span><span class="display">${esc(o)}</span></div>`;
+  }).join('');
+  $('qOpts').hidden = !q.options.length;
+  $('qAnswer').hidden = !(s.revealed && !q.options.length && q.answer);
+  $('qAnswer').textContent = q.answer;
+  if (lastQ !== q.seq) { replay($('quiz'), 'swap'); lastQ = q.seq; }
+});
+</script>
+</body>
+</html>

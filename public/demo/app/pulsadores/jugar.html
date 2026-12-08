@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generado por stream-juegos/scripts/demo-web.js: no editar acá. -->
+<script src="/demo/app/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pulsador</title>
+<link rel="stylesheet" href="/demo/app/theme.css">
+<script src="/demo/app/theme.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: var(--font); font-weight: 800; background: var(--bg); color: var(--text); display: flex; flex-direction: column; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+  #join { margin: auto; padding: 24px; width: 100%; max-width: 420px; text-align: center; }
+  #join img { width: 70%; margin-bottom: 28px; }
+  #join input { width: 100%; font-size: 24px; padding: 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--text); font-family: inherit; font-weight: 800; text-align: center; user-select: text; -webkit-user-select: text; }
+  #join button { width: 100%; margin-top: 14px; font-size: 24px; padding: 16px; border: 0; border-radius: 12px; background: var(--brand); color: var(--on-brand); font-family: inherit; font-weight: 800; }
+  #play { display: none; flex: 1; flex-direction: column; padding: 16px; gap: 14px; }
+  #top { display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
+  #top a { color: var(--muted); font-size: 14px; font-weight: 400; }
+  #buzz { flex: 1; border: 6px solid #fff; border-radius: 32px; font-family: var(--font-display); font-size: 9.5vw; padding: 0 8px; overflow-wrap: anywhere; color: #fff; background: var(--muted-2); touch-action: manipulation; transition: transform .08s; text-transform: uppercase; line-height: 1.1; }
+  #buzz.open { background: var(--brand); box-shadow: 0 0 0 10px rgba(255,255,255,.15); }
+  #buzz.open:active { transform: scale(.96); }
+  #buzz.first { background: var(--ok); }
+  #buzz.late { background: var(--pass); color: var(--on-pass); }
+  #hint { text-align: center; color: var(--muted); font-weight: 400; min-height: 22px; }
+</style>
+</head>
+<body>
+<form id="join">
+  <div class="pl-logo" style="font-size:34px;margin-bottom:28px"><i></i>playlayer</div>
+  <input id="name" maxlength="20" placeholder="Tu nombre" autocomplete="off" required>
+  <button>Entrar</button>
+</form>
+<div id="play">
+  <div id="top"><span id="me"></span><span id="pts"></span><a href="#" id="leave">cambiar nombre</a></div>
+  <button id="buzz">Esperá</button>
+  <div id="hint"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const API = '/api/games/pulsadores';
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let myId = store.get('pulsador-id');
+if (!myId) { myId = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('pulsador-id', myId); }
+let myName = store.get('pulsador-nombre') || '';
+let joined = false, state = null;
+const act = (type, extra) => fetch(API + '/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...extra, type }) });
+
+$('name').value = myName;
+$('join').onsubmit = (e) => {
+  e.preventDefault();
+  myName = $('name').value.trim();
+  if (!myName) return;
+  store.set('pulsador-nombre', myName);
+  joined = true;
+  act('join', { id: myId, name: myName });
+};
+$('leave').onclick = (e) => { e.preventDefault(); joined = false; render(); };
+
+function press(e) {
+  e.preventDefault();
+  if (!state || !state.open || state.presses.some((p) => p.id === myId)) return;
+  act('buzz', { id: myId });
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+$('buzz').addEventListener('pointerdown', press);
+
+function render() {
+  const me = state && state.players.find((p) => p.id === myId);
+  const inGame = joined && me;
+  $('join').style.display = inGame ? 'none' : 'block';
+  $('play').style.display = inGame ? 'flex' : 'none';
+  if (!inGame) return;
+  $('me').textContent = me.name;
+  $('pts').textContent = me.score + ' pts';
+  const pos = state.presses.findIndex((p) => p.id === myId);
+  const b = $('buzz');
+  b.className = pos === 0 ? 'first' : pos > 0 ? 'late' : state.open ? 'open' : '';
+  b.textContent = pos === 0 ? '¡Primero!' : pos > 0 ? `Llegaste ${pos + 1}.º` : state.open ? '¡Pulsar!' : 'Esperá';
+  $('hint').textContent = pos >= 0 ? '' : state.open ? 'Tocá el botón lo más rápido que puedas' : 'El botón se habilita cuando arranca la ronda';
+}
+
+function onState(data) {
+  state = data;
+  // Si ya había entrado antes (mismo celular), vuelve directo al botón
+  if (!joined && myName && state.players.some((p) => p.id === myId)) joined = true;
+  render();
+}
+// En la red local el estado llega al instante (eventos). Por internet (túnel) se consulta cada medio segundo.
+if (/\.trycloudflare\.com$/i.test(location.hostname)) {
+  const poll = async () => {
+    try { onState(await (await fetch(`${API}/state?player=${encodeURIComponent(myId)}`, { cache: 'no-store' })).json()); } catch {}
+    setTimeout(poll, 500);
+  };
+  poll();
+} else {
+  const es = new EventSource(`${API}/events?player=${encodeURIComponent(myId)}`);
+  es.onmessage = (e) => onState(JSON.parse(e.data));
+  es.addEventListener('theme', (e) => applyProgram(JSON.parse(e.data)));
+}
+</script>
+</body>
+</html>

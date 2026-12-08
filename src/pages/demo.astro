@@ -1,0 +1,78 @@
+---
+// Demo en vivo de Playlayer: abre una sala temporal (api/demo.js) con Pulsadores, Paletas y Ruleta,
+// las mismas pantallas de la app, para conectarla a vMix u OBS y probarla con celulares.
+// Las páginas de la sala las genera stream-juegos/scripts/demo-web.js en public/demo/app.
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { playlayer } from '../data/playlayer';
+
+const steps = [
+  { title: 'Abrís tu sala', text: 'Una sala de prueba propia, con su código. Dura 20 minutos.' },
+  { title: 'Sumás la gráfica', text: 'Copiás la dirección de cada pieza en un Web Browser de vMix o una fuente Navegador de OBS.' },
+  { title: 'Juegan desde el celular', text: 'Ponés el QR al aire y entran hasta 5 celulares por juego, desde donde estén.' },
+];
+---
+<Layout title="Demo en vivo de Playlayer · Augusto Lupo" description="Probá Playlayer conectado a tu vMix u OBS: Pulsadores, Paletas y Ruleta, con el público jugando desde el celular." section="portfolio">
+  <div class="pl">
+    <section class="shell hero">
+      <nav class="crumbs" aria-label="Ubicación">
+        <a class="btn back" href="/playlayer"><Icon name="arrow-left" /> Playlayer</a>
+      </nav>
+      <p class="eyebrow">Demo en vivo</p>
+      <h1>Probá Playlayer en tu propio vMix u OBS</h1>
+      <p class="lead muted">Es la app de verdad: el mismo panel, la misma gráfica y el público jugando desde el celular. Incluye <strong>Pulsadores</strong>, <strong>Paletas</strong> y <strong>Ruleta</strong>, con marca de agua.</p>
+      <div class="ctas">
+        <button class="btn btn-pl" type="button" data-start>Abrir mi sala de prueba <Icon name="arrow-right" /></button>
+        <a class="btn" href={playlayer.checkoutUrl || '/playlayer#comprar'} target="_blank" rel="noopener">Comprar Playlayer</a>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+    </section>
+
+    <section class="shell block">
+      <ol class="steps3">
+        {steps.map((s, i) => <li class="card"><span>{i + 1}</span><strong>{s.title}</strong><p class="muted">{s.text}</p></li>)}
+      </ol>
+      <p class="muted fine">La demo no instala nada en tu PC. La versión completa trae los 10 juegos, tus marcas, el input único para todos los juegos, el control de los canales de overlay de vMix, la ubicación de cada pieza y la grabación en .mov, sin marca de agua ni límite de tiempo.</p>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-start]');
+  const msg = document.querySelector<HTMLElement>('[data-msg]');
+  btn?.addEventListener('click', async () => {
+    if (!btn || !msg) return;
+    btn.disabled = true;
+    msg.textContent = 'Abriendo tu sala…';
+    try {
+      const r = await fetch('/api/demo?op=new', { method: 'POST' });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || 'No se pudo abrir la sala.');
+      location.href = `/demo/s/${d.sala}/`;
+    } catch (e) {
+      msg.textContent = (e as Error).message || 'No se pudo abrir la sala. Probá de nuevo en un momento.';
+      btn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  @font-face { font-family: 'PL Sora'; font-weight: 100 800; font-display: swap; src: url('/playlayer/Sora.woff2') format('woff2'); }
+  .pl { --pl: #2f5bff; --display: 'PL Sora', var(--sans); padding-bottom: 4rem; }
+  .hero { padding-top: clamp(6rem, 12vw, 8rem); }
+  .crumbs { margin-bottom: 2rem; }
+  h1 { font: 700 clamp(2.2rem, 5.5vw, 4rem)/1.05 var(--display); letter-spacing: -.035em; margin: .8rem 0 1rem; max-width: 18ch; }
+  .lead { max-width: 60ch; font-size: 1.1rem; }
+  .ctas { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem; }
+  .btn-pl { background: var(--pl); border-color: transparent; color: #fff; box-shadow: 0 12px 32px -12px rgb(47 91 255 / .95); cursor: pointer; }
+  .btn-pl:hover { background: #4870ff; }
+  .btn-pl:disabled { opacity: .6; cursor: wait; }
+  .msg { min-height: 1.5em; margin-top: 1rem; }
+  .block { padding-block: clamp(2.5rem, 6vw, 4rem); }
+  .steps3 { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .steps3 li { padding: 1.4rem; display: flex; flex-direction: column; gap: .4rem; }
+  .steps3 span { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--pl); color: #fff; font-weight: 700; }
+  .steps3 p { margin: 0; }
+  .fine { max-width: 70ch; font-size: .95rem; }
+  @media (max-width: 760px) { .steps3 { grid-template-columns: 1fr; } }
+</style>

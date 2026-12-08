@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generado por stream-juegos/scripts/demo-web.js: no editar acá. -->
+<script src="/demo/app/shim.js"></script>
+<meta charset="utf-8">
+<title>Overlay - Pulsadores</title>
+<link rel="stylesheet" href="/demo/app/theme.css">
+<link rel="stylesheet" href="/demo/app/lib/overlay.css">
+<script src="/demo/app/theme.js"></script>
+<script src="/demo/app/lib/client.js"></script>
+<script src="/demo/app/lib/qrcode.js"></script>
+<style>
+  #first .tag { gap: 8px; line-height: 1; }
+  #first .tag small { font-size: 22px; font-weight: 900; }
+  #first .tag b { font-size: 34px; font-weight: 400; }
+  #firstName { font-size: 92px; line-height: 1; }
+  #board { position: absolute; left: 0; right: 0; top: 40px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; padding: 0 60px; }
+  .pl { display: flex; align-items: stretch; height: 70px; overflow: hidden; transition: transform .25s; }
+  .pl .name { padding: 0 22px; display: flex; align-items: center; font-size: 34px; max-width: 300px; white-space: nowrap; overflow: hidden; }
+  .pl .pts { background: var(--box); color: var(--brand-on-box); min-width: 76px; display: flex; align-items: center; justify-content: center; font-size: 40px; border-radius: 7px; margin: 5px; padding: 0 12px; }
+  .pl.buzzed { transform: scale(1.15); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="joinQr" class="box joinpiece" data-piece="unirse"></div>
+  <div id="board" data-piece="marcador"></div>
+  <div id="first" class="box zocalo gone" data-piece="primero">
+    <div class="tag"><small>Pulsó</small><b class="display">Primero</b></div>
+    <div class="body"><div id="firstName" class="display"></div></div>
+  </div>
+</div>
+<script>
+const { initOverlay, replay, esc, $ } = Stream;
+let lastFirst = null;
+initOverlay('pulsadores', (s) => {
+  Stream.joinPiece($('joinQr'), 'pulsadores', s.joinText);
+  const first = s.presses[0];
+  $('first').classList.toggle('gone', !first);
+  if (first) {
+    $('firstName').textContent = first.name;
+    if (lastFirst !== first.id) replay($('firstName'), 'popin');
+  }
+  lastFirst = first ? first.id : null;
+  $('board').innerHTML = s.players.map((p) => `<div class="pill pl${first && first.id === p.id ? ' buzzed' : ''}">
+    <div class="name display">${esc(p.name)}</div><div class="pts display">${p.score}</div></div>`).join('');
+});
+</script>
+</body>
+</html>

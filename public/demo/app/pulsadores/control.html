@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generado por stream-juegos/scripts/demo-web.js: no editar acá. -->
+<script src="/demo/app/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control - Pulsadores</title>
+<link rel="icon" href="/demo/app/icono.ico">
+<link rel="stylesheet" href="/demo/app/theme.css">
+<link rel="stylesheet" href="/demo/app/lib/panel.css">
+<script src="/demo/app/theme.js"></script>
+<script src="/demo/app/lib/client.js"></script>
+<script src="/demo/app/lib/qrcode.js"></script>
+<style>
+  #status { font-size: 22px; font-weight: 800; padding: 14px 18px; border-radius: 12px; background: var(--line); margin-bottom: 14px; }
+  #status.open { background: var(--ok-dark); }
+  #status.first { background: var(--ui-accent); color: var(--ui-on-accent); }
+  #order li b { font-size: 20px; }
+  #order li:first-child { background: var(--ui-accent); color: var(--ui-on-accent); font-size: 18px; }
+  #joinUrl { font-size: 20px; }
+  .score { font-weight: 800; font-size: 20px; min-width: 40px; text-align: center; }
+  #players li { flex-wrap: wrap; }
+  #players .who { flex: 1; min-width: 110px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #players .who small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .keybtn { min-width: 118px; }
+  .keybtn.learn { background: var(--pass); color: var(--on-pass); }
+  .keybtn.set { background: var(--ui-accent); color: var(--ui-on-accent); }
+  #players li.hit { animation: hit .5s ease-out; }
+  @keyframes hit { from { background: var(--ok-dark); } }
+</style>
+</head>
+<body>
+<header>
+  <a href="/" style="text-decoration:none">← Juegos</a>
+  <h1>Pulsadores · Control</h1>
+  <div class="tabs">
+    <button data-tab="game" class="on">Juego</button>
+    <button data-tab="vmix">Conexión</button>
+  </div>
+  <a href="/pulsadores/overlay/completo?todas=1" target="_blank">Vista previa</a>
+  <span id="airSummary">Nada al aire</span>
+  <span id="conn">Sin conexión</span>
+</header>
+<main>
+<section id="tab-game" class="on">
+  <div class="card" id="join"></div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Ronda</h2>
+        <div id="status">Cerrado</div>
+        <div class="row">
+          <button class="b ok big" id="btnOpen">Abrir pulsadores<kbd>Espacio</kbd></button>
+          <button class="b" id="btnClose">Cerrar</button>
+          <button class="b" id="btnClear">Limpiar</button>
+        </div>
+        <h2 style="margin-top:16px">Orden de llegada</h2>
+        <ul class="list" id="order"></ul>
+        <div class="row" style="margin-top:12px">
+          <button class="b" id="btnDiscard">Descartar al primero (pasa el siguiente)<kbd>D</kbd></button>
+          <button class="b ok" id="btnPoint">+1 al primero<kbd>+</kbd></button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Participantes y puntos</h2>
+        <ul class="list" id="players"></ul>
+        <div class="row" style="margin-top:12px">
+          <input type="text" id="newName" maxlength="20" placeholder="Nombre (sin celular)" style="flex:1;min-width:140px">
+          <button class="b" id="btnAdd">Agregar sin celular</button>
+        </div>
+        <p class="msg" style="margin:0 0 10px">Sin celular, cada participante pulsa con una <b>tecla o botón físico</b> conectado a esta PC (teclado, pulsadores USB tipo arcade o un joystick): tocá “Asignar” y apretá su botón. También podés marcarlo vos con “Pulsó”. Las teclas funcionan con esta pestaña al frente.</p>
+        <div class="row">
+          <button class="b" id="btnResetScores">Puntos a cero</button>
+          <button class="b" id="btnKickAll">Quitar a todos</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Al aire</h2>
+        <div id="air"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="tab-vmix"><div id="vmix"></div></section>
+</main>
+<script>
+const { GameClient, initPanel, hotkeys, esc, $ } = Stream;
+const G = GameClient('pulsadores');
+initPanel(G, [['primero', 'Quién pulsó'], ['marcador', 'Marcador'], ['unirse', 'QR para unirse']]);
+Stream.joinCard(G, $('join'));
+let learning = null; // id del participante al que se le está asignando tecla
+
+const render = (s) => {
+  const first = s.presses[0];
+  $('status').textContent = first ? `Pulsó primero: ${first.name}` : s.open ? 'ABIERTO: esperando que alguien pulse…' : 'Cerrado';
+  $('status').className = first ? 'first' : s.open ? 'open' : '';
+  $('order').innerHTML = s.presses.length ? s.presses.map((p, i) => `<li><b>${i + 1}.</b><span class="grow">${esc(p.name)}</span>
+    <span class="msg" style="color:inherit">${i === 0 ? (p.ms / 1000).toFixed(2) + ' s' : '+' + ((p.ms - s.presses[0].ms) / 1000).toFixed(2) + ' s'}</span></li>`).join('')
+    : '<li class="msg">Todavía no pulsó nadie.</li>';
+  if (learning && !s.players.some((p) => p.id === learning)) learning = null;
+  $('players').innerHTML = s.players.length ? s.players.map((p) => `<li data-id="${esc(p.id)}">
+    <span class="who">${esc(p.name)}<small>${p.manual ? 'sin celular' : 'celular'}</small></span>
+    <button class="b small keybtn${learning === p.id ? ' learn' : p.key ? ' set' : ''}" data-learn="${esc(p.id)}"
+      title="${p.key ? 'Clic para cambiar la tecla (clic derecho la borra)' : 'Asignar una tecla o botón físico'}">${learning === p.id ? 'Apretá el botón…' : p.key ? '⌨ ' + esc(keyLabel(p.key)) : 'Asignar tecla'}</button>
+    <button class="b small ok" data-buzz="${esc(p.id)}" ${s.open && !s.presses.some((x) => x.id === p.id) ? '' : 'disabled'} title="Marcar que pulsó">Pulsó</button>
+    <button class="b small" data-score="-1" data-id="${esc(p.id)}">−1</button><span class="score">${p.score}</span>
+    <button class="b small" data-score="1" data-id="${esc(p.id)}">+1</button>
+    <button class="b small" data-kick="${esc(p.id)}">Quitar</button></li>`).join('')
+    : '<li class="msg">Nadie entró todavía: que entren desde el celular o agregalos acá abajo.</li>';
+  $('btnAdd').disabled = s.players.length >= s.maxPlayers;
+  $('btnDiscard').disabled = $('btnPoint').disabled = !first;
+};
+G.onState(render);
+
+$('btnOpen').onclick = () => G.act('open');
+$('btnClose').onclick = () => G.act('close');
+$('btnClear').onclick = () => G.act('clear');
+$('btnDiscard').onclick = () => G.act('discardFirst');
+const pointFirst = () => { const f = G.state.presses[0]; if (f) G.act('score', { id: f.id, delta: 1 }); };
+$('btnPoint').onclick = pointFirst;
+$('btnResetScores').onclick = () => { if (confirm('¿Poner todos los puntos en cero?')) G.act('resetScores'); };
+$('btnKickAll').onclick = () => { if (confirm('¿Quitar a todos los participantes?')) G.act('kickAll'); };
+$('players').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.kick) { if (confirm('¿Quitar a este participante?')) G.act('kick', { id: b.dataset.kick }); }
+  else if (b.dataset.learn) { learning = learning === b.dataset.learn ? null : b.dataset.learn; if (G.state) render(G.state); }
+  else if (b.dataset.buzz) G.act('buzz', { id: b.dataset.buzz });
+  else G.act('score', { id: b.dataset.id, delta: Number(b.dataset.score) });
+};
+$('players').oncontextmenu = (e) => { // clic derecho sobre la tecla asignada: la borra
+  const b = e.target.closest('[data-learn]');
+  if (!b) return;
+  e.preventDefault();
+  learning = null;
+  G.act('setKey', { id: b.dataset.learn, key: '' });
+};
+const add = () => { const name = $('newName').value.trim(); if (name) { G.act('addPlayer', { name }); $('newName').value = ''; } };
+$('btnAdd').onclick = add;
+$('newName').onkeydown = (e) => { if (e.key === 'Enter') add(); };
+
+// ----- Teclas y botones físicos -----
+// Teclado: se identifica la tecla por su posición (KeyQ, Numpad1…). Joystick / pulsadores USB: pad<n>-b<botón>.
+const RESERVED = new Set(['Space', 'KeyD', 'Equal', 'NumpadAdd', 'Tab', 'Escape', 'Enter']);
+function keyLabel(code) {
+  let m;
+  if ((m = /^pad(\d+)-b(\d+)$/.exec(code))) return `Joystick ${Number(m[1]) + 1} · botón ${Number(m[2]) + 1}`;
+  if ((m = /^Key([A-Z])$/.exec(code))) return m[1];
+  if ((m = /^Digit(\d)$/.exec(code))) return m[1];
+  if ((m = /^Numpad(\d)$/.exec(code))) return 'Num ' + m[1];
+  if ((m = /^F(\d+)$/.exec(code))) return code;
+  return { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[code] || code;
+}
+function physical(code) {
+  const s = G.state;
+  if (!s) return false;
+  if (learning) {
+    if (RESERVED.has(code)) { alert('Esa tecla ya la usa el panel (Espacio, D, +, Tab, Esc, Enter). Elegí otra.'); return true; }
+    G.act('setKey', { id: learning, key: code });
+    learning = null;
+    render(s);
+    return true;
+  }
+  const p = s.players.find((x) => x.key === code);
+  if (!p) return false;
+  G.act('buzz', { id: p.id });
+  const li = document.querySelector(`#players li[data-id="${CSS.escape(p.id)}"]`);
+  if (li) { li.classList.remove('hit'); void li.offsetWidth; li.classList.add('hit'); }
+  return true;
+}
+// Se escucha antes que los atajos del panel, para que una tecla asignada no dispare otra cosa
+addEventListener('keydown', (e) => {
+  if (e.repeat || e.target.matches('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!$('tab-game').classList.contains('on')) return;
+  if (physical(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+// Joysticks y pulsadores USB (los que Windows reconoce como control de juego)
+const padDown = {};
+(function pollPads() {
+  for (const pad of (navigator.getGamepads ? navigator.getGamepads() : [])) {
+    if (!pad) continue;
+    pad.buttons.forEach((btn, i) => {
+      const code = `pad${pad.index}-b${i}`;
+      if (btn.pressed && !padDown[code]) physical(code);
+      padDown[code] = btn.pressed;
+    });
+  }
+  requestAnimationFrame(pollPads);
+})();
+
+hotkeys({ ' ': () => G.act('open'), d: () => G.act('discardFirst'), '+': pointFirst }, { game: 'pulsadores', labels: { ' ': 'Abrir pulsadores', d: 'Descartar al primero', '+': '+1 al primero' } });
+</script>
+</body>
+</html>

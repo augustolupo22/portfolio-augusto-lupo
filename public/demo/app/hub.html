@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo de Playlayer</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  @font-face { font-family: Sora; src: url("/demo/app/fonts/Sora.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --bg: #0b0c10; --panel: #14161c; --line: #262a33; --text: #f2f3f5; --text-2: #a3a8b3; --pl: #2f5bff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logo { display: inline-flex; align-items: center; gap: .38em; font: 800 28px/1 Sora, sans-serif; letter-spacing: -.045em; text-decoration: none; }
+  .logo i { width: 1.15em; height: 1.15em; border-radius: 50%; border: .12em solid currentColor; display: inline-grid; place-items: center; }
+  .logo i::after { content: ''; width: .38em; height: .38em; border-radius: 50%; background: var(--pl); box-shadow: 0 0 .5em var(--pl); }
+  .tag { font: 700 12px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; background: var(--pl); color: #fff; padding: 6px 10px; border-radius: 6px; }
+  .grow { flex: 1; }
+  .time { color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-weight: 600; background: var(--panel); }
+  .btn.primary { background: var(--pl); border-color: var(--pl); color: #fff; }
+  h1 { font: 800 clamp(28px, 4vw, 42px)/1.1 Sora, sans-serif; letter-spacing: -.03em; margin: 36px 0 10px; }
+  .lead { color: var(--text-2); max-width: 720px; margin: 0; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 26px 0 8px; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; counter-increment: s; color: var(--text-2); }
+  .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pl); color: #fff; font-weight: 700; margin-bottom: 8px; }
+  .steps b { color: var(--text); }
+  h2 { font: 700 20px/1.2 Sora, sans-serif; margin: 40px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; }
+  .card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; }
+  .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card b { font: 700 17px/1.2 Sora, sans-serif; }
+  .card p { margin: 0; color: var(--text-2); font-size: 14px; flex: 1; }
+  .card .go { margin-top: 8px; font-weight: 600; color: #8fa6ff; }
+  a.card:hover { border-color: var(--pl); }
+  .card.locked img { filter: grayscale(1) brightness(.45); }
+  .card.locked .go { color: var(--text-2); }
+  .phone { font: 700 11px/1 system-ui; letter-spacing: .06em; text-transform: uppercase; color: #12b76a; }
+  .note { margin-top: 36px; color: var(--text-2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .ended { background: #2a1416; border: 1px solid #5b2328; border-radius: 12px; padding: 14px 16px; margin-top: 20px; display: none; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/playlayer"><i></i>playlayer</a>
+    <span class="tag">Demo</span>
+    <span class="time" id="time"></span>
+    <span class="grow"></span>
+    <a class="btn primary" href="/playlayer#comprar">Comprar Playlayer</a>
+  </header>
+
+  <h1>Tu sala de prueba: <span id="sala"></span></h1>
+  <p class="lead">Es Playlayer de verdad, conectado a tu vMix u OBS. La sala dura 20 minutos, la gráfica lleva la marca de agua de la demo y entran hasta 5 celulares por juego.</p>
+  <div class="ended" id="ended">Terminó el tiempo de esta sala. <a href="/demo">Abrí una nueva</a> o <a href="/playlayer#comprar">llevate Playlayer completo</a>.</div>
+
+  <ol class="steps">
+    <li><b>Abrí un juego.</b> Se abre el panel del operador, el mismo de la app.</li>
+    <li><b>Sumá la gráfica.</b> En el panel: <b>Menú → Conexión</b>. Copiá la dirección de cada pieza en un Web Browser de vMix o una fuente Navegador de OBS (1920×1080).</li>
+    <li><b>Que jueguen.</b> Poné al aire el QR para unirse: el público entra con el celular desde donde esté.</li>
+  </ol>
+
+  <h2>Para probar ahora</h2>
+  <div class="grid" id="play"></div>
+
+  <h2>En la versión completa</h2>
+  <div class="grid" id="locked"></div>
+
+  <p class="note">La versión completa trae los 10 juegos, tus marcas (con importación del manual de marca), el input único para todos los juegos, el control de los canales de overlay de vMix, la ubicación de cada pieza y la grabación de la gráfica en .mov, sin marca de agua y sin límite de tiempo.</p>
+</div>
+<script>
+  const GAMES = [{"id":"rueda","name":"Letra a Letra","text":"Una pregunta por letra: acierto, pasa o fallo, contra reloj. Hasta 6 jugadores.","phone":false,"demo":false},{"id":"paletas","name":"Paletas","text":"Cada talento elige en secreto entre dos o más opciones y se revela cuando vos decidís.","phone":true,"demo":true},{"id":"pulsadores","name":"Pulsadores","text":"Cada participante pulsa desde su celular y el overlay muestra quién llegó primero.","phone":true,"demo":true},{"id":"ruleta","name":"Ruleta","text":"Gira y cae al azar: para sorteos o con categorías de preguntas y opciones.","phone":false,"demo":true},{"id":"palabra","name":"Ahorcado","text":"Adivinar una palabra o frase letra por letra, con cantidad limitada de errores.","phone":false,"demo":false},{"id":"completa","name":"Completá la respuesta","text":"Una pregunta y la respuesta en casilleros, con algunas letras de pista, contra reloj.","phone":false,"demo":false},{"id":"tutti","name":"Tutti Frutti","text":"Letra al azar, categorías y reloj. Se juega en papel o desde el celular; vos corregís y los puntos salen solos.","phone":true,"demo":false},{"id":"imagen","name":"Imagen tapada","text":"Una foto que se va descubriendo por partes o despixelando; gana quien adivina antes.","phone":false,"demo":false},{"id":"pistas","name":"Pistas en cuenta regresiva","text":"Un personaje o cosa con pistas que se van revelando; cuantas menos pistas, más puntos.","phone":false,"demo":false},{"id":"ranking","name":"Ranking","text":"Un top con opciones precargadas, con foto opcional: se revela puesto por puesto o se reordena en vivo.","phone":false,"demo":false}];
+  const m = location.pathname.match(/^\/demo\/s\/([A-Z0-9]{6})/i);
+  const SALA = m ? m[1].toUpperCase() : '';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('sala').textContent = SALA;
+  const card = (g) => g.demo
+    ? `<a class="card" href="/demo/s/${SALA}/${g.id}/control"><img src="/playlayer/juegos/${g.id}.svg" alt=""><div class="body">
+         ${g.phone ? '<span class="phone">Se juega con el celular</span>' : ''}<b>${esc(g.name)}</b><p>${esc(g.text)}</p><span class="go">Abrir el panel →</span></div></a>`
+    : `<div class="card locked"><img src="/playlayer/juegos/${g.id}.svg" alt=""><div class="body">
+         ${g.phone ? '<span class="phone">Se juega con el celular</span>' : ''}<b>${esc(g.name)}</b><p>${esc(g.text)}</p><span class="go">🔒 Versión completa</span></div></div>`;
+  document.getElementById('play').innerHTML = GAMES.filter((g) => g.demo).map(card).join('');
+  document.getElementById('locked').innerHTML = GAMES.filter((g) => !g.demo).map(card).join('');
+
+  let expiresAt = 0;
+  const ended = () => { document.getElementById('ended').style.display = 'block'; document.getElementById('time').textContent = 'sala terminada'; document.getElementById('play').style.opacity = .4; };
+  fetch(`/api/demo?sala=${SALA}&p=${encodeURIComponent('/games/pulsadores/poll')}&v=0`, { cache: 'no-store' })
+    .then((r) => r.json().then((d) => ({ r, d })))
+    .then(({ r, d }) => { if (r.status === 410 || d.expired) ended(); else if (d.expIn) expiresAt = Date.now() + d.expIn; })
+    .catch(() => {});
+  setInterval(() => {
+    if (!expiresAt) return;
+    const s = Math.max(0, Math.round((expiresAt - Date.now()) / 1000));
+    document.getElementById('time').textContent = `quedan ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (!s) { expiresAt = 0; ended(); }
+  }, 1000);
+</script>
+</body>
+</html>

@@ -37,7 +37,7 @@ const faqs = [
   { q: '¿En cuántas PCs lo puedo usar?', a: `En ${playlayer.devices} con la misma licencia. Si cambiás una, la liberás desde Playlayer o desde tu cuenta de la tienda y activás la nueva.` },
   { q: '¿Los participantes tienen que instalar algo?', a: 'No. Entran desde el navegador del celular escaneando un código QR.' },
   { q: '¿Puedo usar los colores y las tipografías de mi programa?', a: 'Sí. Podés crear varias marcas (por ejemplo, una por programa) e importar el manual de marca. Los colores de acierto, pasa y fallo se mantienen para que el juego se entienda.' },
-  { q: '¿Lo puedo probar antes?', a: 'Acá arriba podés jugar una versión de Letra a Letra en el navegador. Sin licencia, la app funciona completa pero con la marca "versión de prueba" en la gráfica.' },
+  { q: '¿Lo puedo probar antes?', a: 'Sí. En la demo en vivo abrís una sala de prueba de 20 minutos con Pulsadores, Paletas y Ruleta, conectada a tu vMix u OBS y con el público jugando desde el celular. También podés jugar acá arriba una versión de Letra a Letra en el navegador.' },
 ];
 ---
 <Layout title="Playlayer | Juegos en vivo para streams · Augusto Lupo" description="Playlayer: diez juegos con gráfica lista para el aire, para vMix, OBS y Resolume. Creado por Augusto Lupo." section="portfolio">
@@ -56,7 +56,7 @@ const faqs = [
           <p class="lead">Diez juegos con su gráfica, manejados desde un panel. Salen en vMix, OBS o Resolume con fondo transparente y con los colores de tu marca.</p>
           <div class="ctas">
             <a class="btn btn-pl" href={buyUrl} {...buyExternal}>{buyLabel} <Icon name="arrow-right" /></a>
-            <a class="btn" href="#demo">Probar la demo</a>
+            <a class="btn" href="/demo">Probalo en tu vMix u OBS</a>
           </div>
           {!enDesarrollo && playlayer.price && <p class="price-inline"><strong>{playlayer.price}</strong> {playlayer.priceNote}</p>}
           <ul class="chips" aria-label="En resumen">

@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    { "source": "/demo/s/:sala", "destination": "/demo/app/hub.html" },
+    { "source": "/demo/s/:sala/", "destination": "/demo/app/hub.html" },
+    { "source": "/demo/s/:sala/:game/control", "destination": "/demo/app/:game/control.html" },
+    { "source": "/demo/s/:sala/:game/overlay/:piece", "destination": "/demo/app/:game/overlay.html" },
+    { "source": "/demo/s/:sala/:game/jugar", "destination": "/demo/app/:game/jugar.html" },
+    { "source": "/demo/s/:sala/:game", "destination": "/demo/app/:game/control.html" }
+  ],
+  "headers": [
+    { "source": "/demo/s/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ]
+}

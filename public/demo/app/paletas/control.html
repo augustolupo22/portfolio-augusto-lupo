@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generado por stream-juegos/scripts/demo-web.js: no editar acá. -->
+<script src="/demo/app/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control - Paletas</title>
+<link rel="icon" href="/demo/app/icono.ico">
+<link rel="stylesheet" href="/demo/app/theme.css">
+<link rel="stylesheet" href="/demo/app/lib/panel.css">
+<script src="/demo/app/theme.js"></script>
+<script src="/demo/app/lib/client.js"></script>
+<script src="/demo/app/lib/qrcode.js"></script>
+<style>
+  #joinUrl { font-size: 18px; }
+  #status { font-weight: 800; padding: 10px 14px; border-radius: 10px; background: var(--line); margin: 12px 0; }
+  #status.open { background: var(--ok-dark); }
+  /* Personalización de cada paleta: vista previa, color y tamaño de letra */
+  #legend { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+  .optrow { display: flex; align-items: center; gap: 10px; }
+  .mini { flex: none; width: 74px; height: 74px; border-radius: 50%; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 5px; overflow: hidden; color: #fff; font-weight: 800; text-transform: uppercase; line-height: .95; }
+  .mini.dark { color: var(--on-pass); }
+  .optrow input[type=color] { flex: none; width: 44px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; }
+  .optrow input[type=range] { flex: 1; min-width: 80px; accent-color: var(--ui-accent); }
+  .optrow .pct { width: 48px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--text-2); }
+  #players li { flex-wrap: wrap; padding: 10px; }
+  #players .who { width: 150px; flex: none; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #players .who small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .opt { border: 2px solid var(--line); background: var(--bg); color: var(--text-2); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; text-transform: uppercase; }
+  .opt.sel { color: #fff; border-color: #fff; }
+  .opt.sel.dark { color: var(--on-pass); }
+  .eye.on { background: var(--air); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <a href="/" style="text-decoration:none">← Juegos</a>
+  <h1>Paletas · Control</h1>
+  <div class="tabs">
+    <button data-tab="game" class="on">Juego</button>
+    <button data-tab="rounds">Consignas</button>
+    <button data-tab="vmix">Conexión</button>
+  </div>
+  <a href="/paletas/overlay/completo?todas=1" target="_blank">Vista previa</a>
+  <span id="airSummary">Nada al aire</span>
+  <span id="conn">Sin conexión</span>
+</header>
+<main>
+<section id="tab-game" class="on">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2 id="title">Consigna</h2>
+        <div id="text" class="bigtext"></div>
+        <div id="status"></div>
+        <div class="row">
+          <button class="b primary big" id="btnReveal">Revelar todas<kbd>Espacio</kbd></button>
+          <button class="b" id="btnOpen">Cerrar elección</button>
+          <button class="b" id="btnNew">Nueva ronda<kbd>N</kbd></button>
+        </div>
+        <div class="row">
+          <button class="b" id="btnPrev">◀ Consigna anterior</button>
+          <button class="b" id="btnNext">Consigna siguiente ▶</button>
+        </div>
+        <p class="msg">“Nueva ronda” y cambiar de consigna borran las elecciones y vuelven a tapar las paletas.</p>
+        <h2 style="margin-top:16px">Respuesta correcta <span>· opcional: suman los que eligieron esa opción</span></h2>
+        <div class="row" id="correct" style="margin-top:6px"></div>
+        <div class="row"><label>Puntos por acertar <input type="number" id="points" min="1" max="1000" style="width:80px"></label>
+          <button class="b small" id="btnResetScores">Puntajes a cero</button></div>
+      </div>
+      <div class="card">
+        <h2>Paletas de esta consigna <span>· color y tamaño de letra de cada una</span></h2>
+        <div id="legend"></div>
+        <p class="msg" style="margin:8px 0 0">Si una palabra es larga, bajale el tamaño hasta que entre. Lo que elijas queda guardado para esa opción en todas las consignas donde aparezca.</p>
+      </div>
+      <div class="card">
+        <h2>Al aire</h2>
+        <div id="air"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Talentos <span>· lo que eligió cada uno lo ves solo vos hasta que lo revelás</span></h2>
+        <ul class="list" id="players"></ul>
+        <div class="row" style="margin-top:12px">
+          <input type="text" id="newName" maxlength="20" placeholder="Nombre del talento" style="flex:1;min-width:140px">
+          <button class="b" id="btnAdd">Agregar sin celular</button>
+        </div>
+        <div class="row"><button class="b small" id="btnKickAll">Quitar a todos</button></div>
+      </div>
+      <div class="card" id="join"></div>
+    </div>
+  </div>
+</section>
+<section id="tab-rounds">
+  <div class="card">
+    <h2>Consignas <span>· una por línea: la consigna y después las opciones separadas por barras |</span></h2>
+    <textarea id="source" spellcheck="false" style="min-height:360px" placeholder="¿La pizza lleva ananá? | SÍ | NO"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="b primary" id="btnSave">Guardar consignas</button>
+      <span class="msg" id="saveMsg"></span>
+    </div>
+    <p class="msg">De 2 a 6 opciones por consigna. Si no escribís opciones quedan SÍ y NO. Los colores van por orden: verde, rojo, amarillo, azul, naranja y violeta.</p>
+  </div>
+</section>
+<section id="tab-vmix"><div id="vmix"></div></section>
+</main>
+<script>
+const { GameClient, initPanel, hotkeys, esc, $ } = Stream;
+const G = GameClient('paletas');
+initPanel(G, [['paletas', 'Paletas'], ['consigna', 'Consigna'], ['unirse', 'QR para unirse'], ['marcador', 'Marcador']]);
+Stream.joinCard(G, $('join'));
+const isLight = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 165; };
+let sourceShown = null, legendKey = null;
+// Mismo cálculo de letra que el overlay, a escala de la vista previa (la paleta al aire mide 190)
+const fontFor = (label, d) => {
+  const longest = Math.max(...label.split(/\s+/).map((w) => w.length));
+  return d * Math.max(0.09, Math.min(0.34, 1.05 / longest, 0.8 / Math.sqrt(label.length)));
+};
+
+G.onState((s) => {
+  $('title').textContent = `Consigna ${s.index + 1} de ${s.rounds.length}`;
+  $('text').textContent = s.text;
+  // Las filas se rearman solo si cambian las opciones; los controles no se pisan mientras se usan
+  const lk = s.index + '|' + s.options.map((o) => o.label).join('|');
+  if (lk !== legendKey) {
+    legendKey = lk;
+    $('legend').innerHTML = s.options.map((o, i) => `<div class="optrow" data-i="${i}">
+      <div class="mini"></div>
+      <input type="color" title="Color de la paleta">
+      <input type="range" min="40" max="200" step="5" title="Tamaño de la tipografía">
+      <span class="pct"></span>
+      <button class="b small" data-reset="1" title="Volver al color y tamaño automáticos">Restablecer</button></div>`).join('');
+  }
+  s.options.forEach((o, i) => {
+    const row = $('legend').children[i], mini = row.querySelector('.mini');
+    mini.textContent = o.label;
+    mini.style.background = o.color;
+    mini.style.fontSize = Math.round(fontFor(o.label, 74) * o.size) + 'px';
+    mini.classList.toggle('dark', isLight(o.color));
+    const [color, range] = row.querySelectorAll('input');
+    if (document.activeElement !== color) color.value = o.color;
+    if (document.activeElement !== range) range.value = Math.round(o.size * 100);
+    row.querySelector('.pct').textContent = Math.round(o.size * 100) + '%';
+    row.querySelector('[data-reset]').disabled = !o.custom;
+  });
+  const voted = s.players.filter((p) => p.choice !== null).length;
+  const allShown = voted > 0 && s.players.every((p) => p.choice === null || s.revealed.includes(p.id));
+  $('status').textContent = (s.open ? 'ELECCIÓN ABIERTA' : 'Elección cerrada') + ` · eligieron ${voted} de ${s.players.length} · reveladas ${s.revealed.length}`;
+  $('status').className = s.open ? 'open' : '';
+  $('btnOpen').textContent = s.open ? 'Cerrar elección' : 'Reabrir elección';
+  $('btnReveal').firstChild.textContent = allShown ? 'Volver a tapar' : 'Revelar todas';
+  $('btnReveal').disabled = voted === 0;
+  $('players').innerHTML = s.players.length ? s.players.map((p, i) => {
+    const shown = s.revealed.includes(p.id);
+    return `<li data-id="${esc(p.id)}">
+      <span class="who">${esc(p.name)} <b class="pts">${p.score || 0} pts</b><small>${p.manual ? 'sin celular' : 'celular'} · ${p.choice === null ? 'no eligió' : shown ? 'al aire' : 'eligió (tapada)'}</small></span>
+      <span class="opts">${s.options.map((o, k) => `<button class="opt${p.choice === k ? ' sel' + (isLight(o.color) ? ' dark' : '') : ''}" data-opt="${k}"
+        style="${p.choice === k ? 'background:' + o.color : ''}">${esc(o.label)}</button>`).join('')}</span>
+      <button class="b small eye${shown ? ' on' : ''}" data-do="reveal" ${p.choice === null ? 'disabled' : ''}>${shown ? 'Tapar' : 'Revelar'}</button>
+      <button class="b small" data-do="up" ${i === 0 ? 'disabled' : ''} title="Mover a la izquierda en pantalla">◀</button>
+      <button class="b small" data-do="down" ${i === s.players.length - 1 ? 'disabled' : ''} title="Mover a la derecha en pantalla">▶</button>
+      <button class="b small" data-do="minus" title="Restar ${s.points}">−</button><button class="b small" data-do="plus" title="Sumar ${s.points}">+</button>
+      <button class="b small" data-do="kick">Quitar</button></li>`;
+  }).join('') : '<li class="msg">Todavía no hay talentos: que entren desde el celular o agregalos acá abajo.</li>';
+  $('btnAdd').disabled = s.players.length >= s.maxPlayers;
+  $('correct').innerHTML = s.options.map((o, k) => `<button class="b small${s.correct === k ? ' primary' : ''}" data-correct="${k}">${s.correct === k ? '✓ ' : ''}${esc(o.label)}</button>`).join('')
+    + `<span class="msg" style="margin:0">${s.correct === null ? 'Tocá la opción correcta después de revelar.' : 'Sumaron los que eligieron ' + esc(s.options[s.correct].label) + '. Tocala de nuevo para deshacer.'}</span>`;
+  if (document.activeElement !== $('points')) $('points').value = s.points;
+  if (sourceShown !== s.source && document.activeElement !== $('source')) { $('source').value = s.source; sourceShown = s.source; }
+});
+
+const allShown = () => { const s = G.state; return s.players.some((p) => p.choice !== null) && s.players.every((p) => p.choice === null || s.revealed.includes(p.id)); };
+const toggleAll = () => G.act('revealAll', { value: !allShown() });
+$('btnReveal').onclick = toggleAll;
+$('btnOpen').onclick = () => G.act('setOpen', { value: !G.state.open });
+$('btnNew').onclick = () => G.act('newRound');
+$('btnPrev').onclick = () => G.act('step', { dir: -1 });
+$('btnNext').onclick = () => G.act('step', { dir: 1 });
+$('players').onclick = (e) => {
+  const b = e.target.closest('button'), li = e.target.closest('li[data-id]');
+  if (!b || !li) return;
+  const id = li.dataset.id, p = G.state.players.find((x) => x.id === id);
+  if (b.dataset.opt !== undefined) { // clic en la opción ya elegida = dejarlo sin elegir
+    const k = Number(b.dataset.opt);
+    G.act('setChoice', { id, option: p.choice === k ? null : k });
+  } else if (b.dataset.do === 'reveal') G.act('reveal', { id, value: !G.state.revealed.includes(id) });
+  else if (b.dataset.do === 'up') G.act('move', { id, dir: -1 });
+  else if (b.dataset.do === 'down') G.act('move', { id, dir: 1 });
+  else if (b.dataset.do === 'plus') G.act('score', { id, delta: G.state.points });
+  else if (b.dataset.do === 'minus') G.act('score', { id, delta: -G.state.points });
+  else if (b.dataset.do === 'kick' && confirm(`¿Quitar a ${p.name}?`)) G.act('kick', { id });
+};
+const optOf = (el) => G.state.options[Number(el.closest('.optrow').dataset.i)];
+$('legend').oninput = (e) => {
+  const o = optOf(e.target);
+  if (e.target.type === 'color') G.act('setOptionStyle', { label: o.label, color: e.target.value });
+  else if (e.target.type === 'range') G.act('setOptionStyle', { label: o.label, size: Number(e.target.value) / 100 });
+};
+$('legend').onclick = (e) => { if (e.target.dataset.reset) G.act('resetOptionStyle', { label: optOf(e.target).label }); };
+const add = () => { const name = $('newName').value.trim(); if (name) { G.act('addPlayer', { name }); $('newName').value = ''; } };
+$('btnAdd').onclick = add;
+$('newName').onkeydown = (e) => { if (e.key === 'Enter') add(); };
+$('correct').onclick = (e) => { const b = e.target.closest('[data-correct]'); if (b) G.act('markCorrect', { option: Number(b.dataset.correct) }); };
+$('points').onchange = () => G.act('setPoints', { value: Number($('points').value) });
+$('btnResetScores').onclick = () => { if (confirm('¿Poner todos los puntajes en cero?')) G.act('resetScores'); };
+$('btnKickAll').onclick = () => { if (confirm('¿Quitar a todos los talentos?')) G.act('kickAll'); };
+$('btnSave').onclick = async () => {
+  if (!$('source').value.split('\n').some((l) => l.split('|')[0].trim())) { $('saveMsg').textContent = 'Cargá al menos una consigna'; $('saveMsg').className = 'msg err'; return; }
+  sourceShown = null;
+  await G.act('setRounds', { text: $('source').value });
+  $('saveMsg').textContent = 'Guardado ✓'; $('saveMsg').className = 'msg ok';
+};
+hotkeys({ ' ': toggleAll, n: () => G.act('newRound'), arrowleft: () => G.act('step', { dir: -1 }), arrowright: () => G.act('step', { dir: 1 }) }, { game: 'paletas', labels: { ' ': 'Revelar u ocultar todas', n: 'Nueva ronda', arrowleft: 'Anterior', arrowright: 'Siguiente' } });
+</script>
+</body>
+</html>

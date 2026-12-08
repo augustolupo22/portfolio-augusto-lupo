@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generado por stream-juegos/scripts/demo-web.js: no editar acá. -->
+<script src="/demo/app/shim.js"></script>
+<meta charset="utf-8">
+<title>Overlay - Paletas</title>
+<link rel="stylesheet" href="/demo/app/theme.css">
+<link rel="stylesheet" href="/demo/app/lib/overlay.css">
+<script src="/demo/app/theme.js"></script>
+<script src="/demo/app/lib/client.js"></script>
+<script src="/demo/app/lib/qrcode.js"></script>
+<style>
+  /* Una paleta por talento, en fila, arriba del zócalo */
+  #row { position: absolute; left: 60px; right: 60px; bottom: 200px; display: flex; justify-content: center; align-items: flex-end; gap: 26px; }
+  .tal { display: flex; flex-direction: column; align-items: center; width: var(--w, 210px); }
+  .pad { position: relative; width: var(--d, 190px); height: calc(var(--d, 190px) + 54px); perspective: 900px; }
+  .flip { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); transform-style: preserve-3d; }
+  .tal.shown .flip { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; }
+  .face.front { transform: rotateY(0deg); }
+  .face.back { transform: rotateY(180deg); }
+  .disc { width: var(--d, 190px); height: var(--d, 190px); border-radius: 50%; border: 7px solid #fff; box-shadow: var(--box-shadow);
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; overflow: hidden; z-index: 1; }
+  .stick { width: 34px; height: 64px; margin-top: -10px; background: #fff; border-radius: 0 0 8px 8px; box-shadow: var(--box-shadow); }
+  /* Frente: todavía no se reveló */
+  .front .disc { background: var(--box); color: var(--muted-2); font-size: calc(var(--d, 190px) * .5); }
+  .tal.voted .front .disc { background: var(--brand); color: var(--on-brand); }
+  /* Dorso: la opción elegida, con su color */
+  .back .disc { color: #fff; text-transform: uppercase; line-height: .95; }
+  .back .disc.dark { color: var(--on-pass); }
+  .name { margin-top: 10px; max-width: 100%; padding: 6px 16px; font-size: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #q .body div { font-size: 50px; line-height: .95; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="marcador" class="scoreboard" data-piece="marcador" style="left: 50px; top: 60px;"></div>
+  <div id="joinQr" class="box joinpiece" data-piece="unirse"></div>
+  <div id="row" data-piece="paletas"></div>
+  <div id="q" class="box zocalo" data-piece="consigna">
+    <div class="tag display">Paletas</div>
+    <div class="body"><div id="qText"></div></div>
+  </div>
+</div>
+<script>
+const { initOverlay, replay, esc, $ } = Stream;
+let rowKey = null, lastText = null;
+const fontFor = (label, d) => { // que entre la palabra más larga sin cortarse, y hasta tres renglones
+  const longest = Math.max(...label.split(/\s+/).map((w) => w.length));
+  return Math.round(d * Math.max(0.09, Math.min(0.34, 1.05 / longest, 0.8 / Math.sqrt(label.length))));
+};
+const isLight = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 165; };
+
+initOverlay('paletas', (s) => {
+  Stream.joinPiece($('joinQr'), 'paletas', s.joinText);
+  Stream.scoreboard($('marcador'), s);
+  if (lastText !== null && lastText !== s.text) replay($('qText'), 'swap');
+  $('qText').textContent = lastText = s.text;
+
+  const n = Math.max(1, s.players.length);
+  const w = Math.min(230, Math.floor((1800 - 26 * (n - 1)) / n)), d = Math.min(190, w - 16);
+  // La fila solo se rearma si cambian los talentos; así al revelar la paleta gira en vez de reaparecer
+  const key = s.players.map((p) => p.id + ':' + p.name).join('|') + '#' + w;
+  if (key !== rowKey) {
+    rowKey = key;
+    $('row').style.setProperty('--w', w + 'px');
+    $('row').style.setProperty('--d', d + 'px');
+    $('row').innerHTML = s.players.map((p) => `<div class="tal" data-id="${esc(p.id)}">
+      <div class="pad"><div class="flip">
+        <div class="face front"><div class="disc display"></div><div class="stick"></div></div>
+        <div class="face back"><div class="disc"></div><div class="stick"></div></div>
+      </div></div>
+      <div class="pill name display">${esc(p.name)}</div></div>`).join('');
+  }
+  s.players.forEach((p, i) => {
+    const el = $('row').children[i];
+    const shown = s.revealed.includes(p.id) && p.choice !== null && !!s.options[p.choice];
+    el.classList.toggle('voted', p.choice !== null);
+    el.querySelector('.front .disc').textContent = p.choice !== null ? '?' : '';
+    if (shown) { // el dorso se actualiza solo al mostrarse: si se vuelve a tapar, no cambia mientras gira
+      const opt = s.options[p.choice], back = el.querySelector('.back .disc');
+      back.textContent = opt.label;
+      back.style.background = opt.color;
+      back.style.fontSize = Math.round(fontFor(opt.label, d) * opt.size) + 'px';
+      back.classList.toggle('dark', isLight(opt.color));
+    }
+    el.classList.toggle('shown', shown);
+  });
+});
+</script>
+</body>
+</html>

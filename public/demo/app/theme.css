@@ -1,0 +1,99 @@
+/* Tema visual de Playlayer.
+   Todos los colores y tipografías de la página de juegos, los paneles y los overlays salen de acá.
+   La marca en uso (página de juegos → Marcas) pisa --brand, las tipografías y el estilo de caja desde theme.js. */
+
+/* Tipografías incluidas (licencia SIL Open Font License, ver public/fonts/LICENCIAS.txt):
+   - Sora: títulos, letras, relojes y puntajes.
+   - Inter: textos, preguntas, nombres y paneles.
+   Cada marca puede usar en su lugar tipografías instaladas en la PC (por nombre). */
+@font-face {
+  font-family: "PL Titulos";
+  font-weight: 100 800;
+  font-display: block;
+  src: url("/demo/app/fonts/Sora.woff2") format("woff2");
+}
+@font-face {
+  font-family: "PL Texto";
+  font-weight: 100 900;
+  font-display: block;
+  src: url("/demo/app/fonts/Inter.woff2") format("woff2");
+}
+
+:root {
+  /* Tipografías: las de la marca (si las tiene) van primero; si no están instaladas se usan las incluidas */
+  --font: var(--brand-font-text, "PL Texto"), "PL Texto", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--brand-font-display, "PL Titulos"), "PL Titulos", "Segoe UI Black", "Arial Black", var(--font);
+
+  /* Color de marca: por defecto el azul de Playlayer; cambia con la marca elegida */
+  --brand: #2f5bff;
+  --brand-dark: #213fb2;
+  --brand-soft: #9db2ff;
+  --on-brand: #ffffff; /* texto sobre el color de marca */
+
+  /* Página de juegos y paneles del operador (fondo oscuro neutro) */
+  --bg: #0b0b0d;
+  --header: #16161a;
+  --panel: #16161a;
+  --line: #2a2a31;
+  --text: #f2f3f7;
+  --text-2: #c8ccd6;
+  --muted: #9ba0ae;
+  --muted-2: #8a8f9d;
+  --tile: #222632; /* letra sin responder en el panel */
+  --tile-text: #f2f3f7;
+
+  /* Overlays, estilo "oscuro" (predeterminado): cajas negras planas, sin borde */
+  --box: #141414;          /* fondo de cajas */
+  --box-text: #ffffff;     /* texto sobre las cajas */
+  --box-border: 0px;       /* borde de las cajas, en el color de marca */
+  --box-radius: 14px;
+  --box-shadow: 0 6px 22px rgba(0, 0, 0, .35);
+  --pill-border: 0px;      /* borde blanco de las pastillas de color */
+  --tile-shadow: 0 3px 10px rgba(0, 0, 0, .35); /* letras y casilleros sueltos */
+  --group-bg: transparent; /* caja que agrupa letras o casilleros: en el estilo oscuro cada uno va suelto */
+  --group-shadow: none;
+  --ok-on-box: var(--ok);  /* verde de respuesta correcta escrito sobre una caja */
+  --brand-on-box: var(--brand-soft); /* texto en color de marca sobre una caja (más claro para leerse sobre negro) */
+
+  /* Estados del juego: acierto / pasa / fallo (validados por los usuarios, no cambian con la marca) */
+  --ok: #19c37d;
+  --ok-dark: #0c8f59;
+  --pass: #f5c518;
+  --pass-dark: #b8900a;
+  --on-pass: #1b1f3a; /* texto sobre amarillo */
+  --bad: #ef4444;
+  --bad-dark: #a81f1f;
+
+  /* Indicador "al aire" del panel */
+  --air: #ff5a5f;
+}
+
+/* Logo de Playlayer (texto + círculo con el punto en el color de marca) */
+.pl-logo { display: inline-flex; align-items: center; gap: .42em; font-family: "PL Titulos", "Segoe UI", sans-serif; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+.pl-logo i { width: 1.22em; height: 1.22em; border-radius: 50%; border: .13em solid currentColor; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
+.pl-logo i::after { content: ""; width: .4em; height: .4em; border-radius: 50%; background: var(--brand); }
+
+/* Overlays, estilo "claro": caja blanca con borde del color de marca y sombra corrida, tipo zócalo de TV */
+/* Parte de la página con otra marca (vista previa de la marca que se edita): repite los valores que dependen
+   de la marca, porque los de :root ya llegan calculados con la marca de la página. */
+.pl-scope {
+  --font: var(--brand-font-text, "PL Texto"), "PL Texto", "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--brand-font-display, "PL Titulos"), "PL Titulos", "Segoe UI Black", "Arial Black", var(--font);
+  --box: #141414; --box-text: #ffffff; --box-border: 0px; --box-radius: 14px;
+  --box-shadow: 0 6px 22px rgba(0, 0, 0, .35); --pill-border: 0px; --tile-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+  --group-bg: transparent; --group-shadow: none; --ok-on-box: var(--ok); --brand-on-box: var(--brand-soft);
+  font-family: var(--font);
+}
+:root[data-box="clara"], .pl-scope[data-box="clara"] {
+  --box: #ffffff;
+  --box-text: #111318;
+  --box-border: 3px;
+  --box-radius: 10px;
+  --box-shadow: -5px 5px 0 rgba(0, 0, 0, .5);
+  --pill-border: 3px;
+  --tile-shadow: -4px 4px 0 rgba(0, 0, 0, .5);
+  --group-bg: var(--box);
+  --group-shadow: var(--box-shadow);
+  --ok-on-box: var(--ok-dark);
+  --brand-on-box: var(--brand);
+}

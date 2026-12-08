@@ -1,0 +1,58 @@
+/* Estilos comunes de los overlays. Requiere /theme.css.
+   Las cajas toman el estilo de la marca en uso: "oscura" (negra plana, predeterminada)
+   o "clara" (blanca con borde del color de marca y sombra corrida, tipo zócalo). */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font-family: var(--font); font-weight: 800; }
+/* Lienzo fijo 1920x1080 que se escala a la ventana */
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage * { box-sizing: border-box; }
+
+/* Caja con el estilo de la marca */
+.box { background: var(--box); color: var(--box-text); border: var(--box-border) solid var(--brand); border-radius: var(--box-radius); box-shadow: var(--box-shadow); }
+/* Pastilla en el color de marca (rótulos, scores, timers); en el estilo claro lleva borde blanco */
+.pill { background: var(--brand); color: var(--on-brand); border: var(--pill-border) solid #fff; border-radius: var(--box-radius); box-shadow: var(--box-shadow); }
+/* Tipografía de títulos: rótulos de juego, números y puntajes (siempre en mayúsculas) */
+.display { font-family: var(--font-display); text-transform: uppercase; font-weight: 800; }
+
+/* Caja en la posición de zócalo (1597 x 144 en X 161 / Y 909) */
+.zocalo { position: absolute; left: 161px; width: 1597px; bottom: 27px; min-height: 144px; display: flex; align-items: stretch; overflow: hidden;
+  font-size: 50px; line-height: .92; text-transform: uppercase; transition: opacity .3s, transform .3s; }
+.zocalo .tag { background: var(--brand); color: var(--on-brand); padding: 0 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 180px; font-size: 26px; white-space: nowrap; }
+.zocalo .body { flex: 1; padding: 14px 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+/* Oculto (sin sacarlo del flujo), con transición */
+.gone { opacity: 0 !important; transform: translateY(30px); pointer-events: none; }
+
+/* Entrada / salida de cada pieza (las dispara el panel al poner o sacar del aire) */
+.anim-in { animation: cardIn .6s cubic-bezier(.22, 1, .36, 1) backwards; }
+.anim-out { animation: cardOut .45s ease-in forwards; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(70px) scale(.92); } }
+@keyframes cardOut { to { opacity: 0; transform: translateY(70px) scale(.92); } }
+/* Cambio de contenido */
+.swap { animation: swap .35s ease-out; }
+@keyframes swap { from { opacity: 0; transform: translateY(18px); } }
+.popin { animation: popin .5s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes popin { from { opacity: 0; transform: scale(.4); } }
+
+/* Marcador de los juegos por turnos: jugadores con su puntaje, el del turno en el color de marca */
+.scoreboard { position: absolute; width: 440px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  background: var(--group-bg); border: var(--box-border) solid var(--brand); border-radius: var(--box-radius); box-shadow: var(--group-shadow); }
+.sb-head { background: var(--brand); color: var(--on-brand); border-radius: calc(var(--box-radius) * .7); padding: 8px 16px; font-size: 26px; text-align: center; }
+.sb-row { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 62px;
+  background: var(--box); color: var(--box-text); border-radius: calc(var(--box-radius) * .7); box-shadow: var(--tile-shadow); font-size: 30px; }
+.sb-row.on { background: var(--brand); color: var(--on-brand); }
+.sb-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+.sb-pts { font-size: 40px; min-width: 60px; text-align: right; }
+.sb-pop { position: absolute; right: -96px; top: 50%; font-style: normal; font-size: 40px; color: #fff; background: var(--ok); border-radius: 12px;
+  padding: 4px 12px; animation: sbpop 1.8s ease-out forwards; }
+@keyframes sbpop { 0% { opacity: 0; transform: translateY(-50%) scale(.4); } 15% { opacity: 1; transform: translateY(-50%) scale(1.1); }
+  25% { transform: translateY(-50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-90%); } }
+.scoreboard.pop-left .sb-pop { right: auto; left: -96px; }
+
+/* Cartel "QR para unirse": código grande en blanco (se lee mejor) y el texto en la caja de la marca */
+.joinpiece { position: absolute; right: 60px; bottom: 60px; display: flex; align-items: stretch; overflow: hidden; max-width: 1100px; }
+.joinpiece .jp-qr { background: #fff; padding: 14px; width: 300px; height: 300px; flex: none; }
+.joinpiece .jp-qr svg { width: 100%; height: 100%; display: block; }
+.joinpiece .jp-txt { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 24px 36px; }
+.joinpiece .jp-title { font-size: 56px; line-height: .95; color: var(--brand-on-box); }
+.joinpiece .jp-url { font-size: 26px; font-weight: 700; opacity: .85; word-break: break-all; text-transform: none; }
