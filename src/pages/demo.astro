@@ -8,7 +8,7 @@ import { playlayer } from '../data/playlayer';
 
 const steps = [
   { title: 'Abrís tu sala', text: 'Una sala de prueba propia, con su código. Dura 20 minutos.' },
-  { title: 'Sumás la gráfica', text: 'Copiás la dirección de cada pieza en un Web Browser de vMix o una fuente Navegador de OBS.' },
+  { title: 'Sumás la gráfica', text: 'Una sola dirección para los 3 juegos en un Web Browser de vMix o una fuente Navegador de OBS. Cada pieza la ubicás y escalás desde el panel.' },
   { title: 'Juegan desde el celular', text: 'Ponés el QR al aire y entran hasta 5 celulares por juego, desde donde estén.' },
 ];
 ---
@@ -32,7 +32,7 @@ const steps = [
       <ol class="steps3">
         {steps.map((s, i) => <li class="card"><span>{i + 1}</span><strong>{s.title}</strong><p class="muted">{s.text}</p></li>)}
       </ol>
-      <p class="muted fine">La demo no instala nada en tu PC. La versión completa trae los 10 juegos, tus marcas, el input único para todos los juegos, el control de los canales de overlay de vMix, la ubicación de cada pieza y la grabación en .mov, sin marca de agua ni límite de tiempo.</p>
+      <p class="muted fine">La demo no instala nada en tu PC. La versión completa trae los 10 juegos, tus marcas, el control de los canales de overlay de vMix y la grabación en .mov, sin marca de agua ni límite de tiempo.</p>
     </section>
   </div>
 </Layout>

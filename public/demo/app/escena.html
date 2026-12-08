@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Generado por stream-juegos/scripts/demo-web.js: no editar acá. -->
+<script src="/demo/app/shim.js"></script>
+<meta charset="utf-8">
+<title>Playlayer · Input único</title>
+<style>
+  /* Un solo Web Browser en vMix para todos los juegos: adentro se carga la gráfica del juego que se esté usando.
+     Las piezas aparecen y desaparecen solas cuando el operador las muestra u oculta desde el panel. */
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+</style>
+</head>
+<body>
+<script>
+let current = null, frame = null;
+function show(game) {
+  if (game === current) return;
+  current = game;
+  if (!game) { if (frame) frame.remove(); frame = null; return; }
+  // La gráfica nueva se carga atrás y recién cuando está lista reemplaza a la anterior (sin parpadeo)
+  const next = document.createElement('iframe');
+  next.src = `${window.PL_DEMO.base}/${encodeURIComponent(game)}/overlay/completo?escena=1`;
+  next.style.visibility = 'hidden';
+  next.onload = () => {
+    if (current !== game) { next.remove(); return; }
+    next.style.visibility = '';
+    if (frame && frame !== next) frame.remove();
+    frame = next;
+  };
+  document.body.appendChild(next);
+}
+function connect() {
+  const es = new EventSource('/api/scene/events');
+  es.onmessage = (e) => show(JSON.parse(e.data).game);
+}
+connect();
+</script>
+</body>
+</html>

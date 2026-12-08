@@ -11,7 +11,7 @@
   const BASE = '/demo/s/' + SALA;
   const ORIGIN = location.origin;
   const path = location.pathname;
-  const isOverlay = path.includes('/overlay/');
+  const isOverlay = path.includes('/overlay/') || /\/escena\/?$/.test(path); // gráfica (piezas o input único)
   const isPlayer = /\/jugar\/?$/.test(path);
   const BUY = '/playlayer#comprar';
   window.PL_DEMO = { sala: SALA, base: BASE };
@@ -25,7 +25,7 @@
   // Cómo entran los celulares y cómo se suma la gráfica: siempre por internet, con la dirección de la sala
   const info = () => ({
     addresses: [], port: 443, demo: true, base: ORIGIN + BASE,
-    note: 'En la demo, cada pieza va en su propia fuente de navegador (1920×1080) y se pone o saca del aire desde este panel. La versión completa suma el input único para todos los juegos, el control de los canales de overlay de vMix y la ubicación de cada pieza.',
+    note: 'En la demo las piezas se ponen y sacan del aire desde este panel; la versión completa suma el control de los canales de overlay de vMix. La posición y el tamaño de cada pieza se ajustan en la pestaña Ubicación y valen para las dos formas.',
     tunnel: { status: 'on', url: ORIGIN + BASE, installed: true },
   });
 
@@ -59,7 +59,7 @@
     if (p.startsWith('/tunnel/')) return Promise.resolve(json(info().tunnel));
     if (p === '/vmix/status') return Promise.resolve(json({ ok: false, error: 'en la demo, Playlayer no se conecta con tu vMix: cada pieza se pone y se saca desde este panel.' }));
     if (p === '/vmix/live') return Promise.resolve(json({ connected: false, recording: false }));
-    if (p.startsWith('/layout') || p === '/abrir') return Promise.resolve(json({ ok: false }));
+    if (p === '/abrir') return Promise.resolve(json({ ok: false }));
     if (p.startsWith('/licencia')) return Promise.resolve(json({ licensed: false }));
     if (/\/upload$/.test(p)) return Promise.resolve(json({ error: 'En la demo no se pueden subir imágenes.' }));
     const extra = u.search ? u.search.slice(1) : '';
@@ -143,9 +143,8 @@
   // ---------- Lo que la demo no incluye y el cartel de la demo ----------
   const css = document.createElement('style');
   css.textContent = `
-    .tabs [data-tab="layout"], .pl-menu [data-go="layout"], .pl-menu a[href^="/grabar"], .pl-menu a[href="/licencia"],
-    .pl-menu a[href="/"], .conn-way:first-child, .conn-vmix, .join-lan, .join-lan + h2, [data-net="stop"], .join-net > p.msg:last-child { display: none !important; }
-    .conn-ways { grid-template-columns: 1fr !important; }
+    .pl-menu a[href^="/grabar"], .pl-menu a[href="/licencia"],
+    .pl-menu a[href="/"], .conn-vmix, .join-lan, .join-lan + h2, [data-net="stop"], .join-net > p.msg:last-child { display: none !important; }
     #pl-demo-bar { position: fixed; right: 14px; bottom: 14px; z-index: 2147483000; display: flex; gap: 10px; align-items: center;
       background: #111318; color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 6px 6px 6px 14px;
       font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,.35); }

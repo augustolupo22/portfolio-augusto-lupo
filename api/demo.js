@@ -22,7 +22,7 @@ import ruleta from './_demo/ruleta.cjs';
 const GAMES = { pulsadores, paletas, ruleta };
 const TTL_S = 20 * 60;           // duración de cada sala
 const MAX_PHONES = 5;            // celulares por juego
-const MAX_LOG = 1500;            // acciones por sala
+const MAX_LOG = 2500;            // acciones por sala
 const MAX_BODY = 12000;          // tamaño de cada acción (bytes)
 const ROOMS_PER_IP_DAY = 8;
 const ROOMS_PER_DAY = 400;
@@ -75,6 +75,28 @@ function rng(seed) { // mulberry32
 const allowed = {}; // acciones de cada juego (para rechazar las desconocidas sin repetir nada)
 for (const [id, def] of Object.entries(GAMES)) allowed[id] = new Set(Object.keys(def.create({ saved: null, broadcast() {} }).actions));
 
+// Ubicación de las piezas (pestaña Ubicación), con las mismas reglas que la app
+const num = (v, min, max, d) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : d);
+function applyLayout(layouts, presets, b) {
+  const def = GAMES[b.game];
+  if (!def) return;
+  const all = layouts[b.game] = layouts[b.game] || {};
+  const list = presets[b.game] = presets[b.game] || [];
+  if (b.preset) {
+    const name = String(b.name || '').trim().slice(0, 40);
+    const i = list.findIndex((p) => p.name === name);
+    if (!name) return;
+    if (b.action === 'save') { const entry = { name, layout: JSON.parse(JSON.stringify(all)) }; if (i >= 0) list[i] = entry; else if (list.length < 10) list.push(entry); }
+    else if (b.action === 'apply' && i >= 0) layouts[b.game] = JSON.parse(JSON.stringify(list[i].layout));
+    else if (b.action === 'delete' && i >= 0) list.splice(i, 1);
+  } else if (b.resetAll) layouts[b.game] = {};
+  else if (b.reset) delete all[b.piece];
+  else if (def.overlays.some((o) => o.id === b.piece)) {
+    const cur = all[b.piece] || { x: 0, y: 0, s: 1 };
+    all[b.piece] = { x: Math.round(num(b.x, -1920, 1920, cur.x)), y: Math.round(num(b.y, -1080, 1080, cur.y)), s: +num(b.s, 0.3, 2.5, cur.s).toFixed(3) };
+  }
+}
+
 function replay(gameId, entries, now, player) {
   const def = GAMES[gameId];
   let clock = entries.length ? entries[0].t : now, rand = rng(1);
@@ -97,35 +119,39 @@ function replay(gameId, entries, now, player) {
     }
   };
   try {
-    const inst = def.create({ saved: null, broadcast() {} });
-    const visible = {};
-    let brand = BRANDS[0].id;
+    const inst = def ? def.create({ saved: null, broadcast() {} }) : null;
+    // Escena (igual que en la app): qué juego muestra el input único, qué piezas están al aire
+    // y la ubicación de cada pieza, con sus ubicaciones guardadas. Se lleva para todos los juegos.
+    const visible = {}, layouts = {}, presets = {};
+    let brand = BRANDS[0].id, sceneGame = '';
+    const vis = (g) => (visible[g] = visible[g] || {});
     for (const e of entries) {
       runTimers(e.t);
       clock = e.t; rand = rng(e.s);
-      if (e.k === 'brand') { brand = e.b; continue; }
-      if (e.g !== gameId) continue;
       try {
-        if (e.k === 'a') inst.actions[e.b.type](e.b);
+        if (e.k === 'brand') brand = e.b;
+        else if (e.k === 'layout') applyLayout(layouts, presets, e.b);
         else if (e.k === 'show') {
-          const { target, action } = e.b;
+          const { target, action } = e.b, g = e.g, mine = g === gameId && inst;
           if (action === 'out') {
-            if (!visible[target]) continue;
-            const wait = inst.onOverlay ? Number(inst.onOverlay(target, 'out')) || 0 : 0;
-            globalThis.setTimeout(() => { visible[target] = false; }, Math.min(wait, 5000)); // primero termina la animación
+            if (!vis(g)[target]) continue;
+            const wait = mine && inst.onOverlay ? Number(inst.onOverlay(target, 'out')) || 0 : 450;
+            globalThis.setTimeout(() => { vis(g)[target] = false; }, Math.min(wait, 5000)); // primero termina la animación
           } else {
-            visible[target] = true;
-            if (inst.onOverlay) inst.onOverlay(target, 'in');
+            if (sceneGame !== g) { if (sceneGame) visible[sceneGame] = {}; sceneGame = g; } // el input único pasa a este juego
+            vis(g)[target] = true;
+            if (mine && inst.onOverlay) inst.onOverlay(target, 'in');
           }
-        }
+        } else if (e.k === 'a' && inst && e.g === gameId) inst.actions[e.b.type](e.b);
       } catch {}
     }
     runTimers(now);
     clock = now;
-    const state = inst.publicState();
-    const view = player != null && inst.playerView ? inst.playerView(state, String(player)) : state;
+    const state = inst ? inst.publicState() : { game: sceneGame };
+    const view = inst && player != null && inst.playerView ? inst.playerView(state, String(player)) : state;
     const next = timers.length ? Math.min(...timers.map((x) => x.due)) : null;
-    return { state, view, visible: { ...visible }, brand, dueIn: next == null ? null : Math.max(0, next - now) };
+    const scene = gameId ? { visible: { ...vis(gameId) }, layout: layouts[gameId] || {}, presets: (presets[gameId] || []).map((p) => p.name) } : null;
+    return { state, view, scene, brand, dueIn: next == null ? null : Math.max(0, next - now) };
   } finally {
     Date.now = saved.now; Math.random = saved.random; crypto.randomInt = saved.randomInt; crypto.randomBytes = saved.randomBytes;
     globalThis.setTimeout = saved.st; globalThis.clearTimeout = saved.ct;
@@ -189,12 +215,21 @@ export default async function handler(req, res) {
       return res.status(200).json(settingsFor(room.entries));
     }
 
-    const m = p.match(/^\/games\/([a-z]+)\/(poll|state|action|show)$/);
-    const gameId = m && m[1], what = m && m[2];
-    if (!m || !GAMES[gameId]) return res.status(404).json({ ok: false, error: 'Ese juego no está en la demo.' });
-    const player = q.player != null ? String(q.player).slice(0, 40) : null;
+    // Ubicación de las piezas: { game, piece, x, y, s } | { game, piece, reset } | { game, resetAll } y ubicaciones guardadas
+    if (p === '/layout' || p === '/layout/preset') {
+      if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Usá POST.' });
+      const body = await readBody(req);
+      if (!GAMES[body.game]) return res.status(404).json({ error: 'Juego desconocido' });
+      if (p === '/layout/preset' && !String(body.name || '').trim()) return res.status(200).json({ ok: false, error: 'Poné un nombre' });
+      const b = p === '/layout/preset'
+        ? { game: body.game, preset: true, name: String(body.name).slice(0, 40), action: ['save', 'apply', 'delete'].includes(body.action) ? body.action : '' }
+        : { game: body.game, piece: String(body.piece || '').slice(0, 30), x: body.x, y: body.y, s: body.s, reset: !!body.reset, resetAll: !!body.resetAll };
+      const n = await push(sala, { k: 'layout', b });
+      if (!n) return res.status(410).json({ expired: true });
+      return res.status(200).json({ ok: true });
+    }
 
-    if (what === 'poll') {
+    const poll = async (gameId, player) => {
       const v = Number(q.v);
       if (v > 0) { // atajo: si no cambió nada, una sola consulta corta
         const [len] = await redis([['LLEN', K(sala)]]);
@@ -205,9 +240,17 @@ export default async function handler(req, res) {
       if (!room) return res.status(410).json({ expired: true });
       const r = replay(gameId, room.entries, now, player);
       const out = { v: room.v, exp: room.exp, expIn: room.exp - now, dueIn: r.dueIn, state: r.view, theme: brandOf(room.entries) };
-      if (player == null) out.scene = { visible: r.visible, layout: {}, presets: [] };
+      if (r.scene && player == null) out.scene = r.scene;
       return res.status(200).json(out);
-    }
+    };
+    if (p === '/scene/poll') return await poll(null, null); // input único: qué juego mostrar
+
+    const m = p.match(/^\/games\/([a-z]+)\/(poll|state|action|show)$/);
+    const gameId = m && m[1], what = m && m[2];
+    if (!m || !GAMES[gameId]) return res.status(404).json({ ok: false, error: 'Ese juego no está en la demo.' });
+    const player = q.player != null ? String(q.player).slice(0, 40) : null;
+
+    if (what === 'poll') return await poll(gameId, player);
     if (what === 'state') {
       const room = await loadRoom(sala);
       if (!room) return res.status(410).json({ expired: true });

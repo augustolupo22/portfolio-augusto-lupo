@@ -125,7 +125,7 @@
       const sec = document.createElement('section');
       sec.id = 'tab-layout';
       document.querySelector('main').appendChild(sec);
-      if (!window.PL_DEMO) layoutEditor(G.id, overlays, sec);
+      layoutEditor(G.id, overlays, sec);
     }
     panelMenu(G.id);
 
@@ -700,7 +700,7 @@
           <span class="lay-sel">Tocá una pieza para elegirla</span>
           <button class="b small lay-reset-sel" disabled>Volver al original</button>
         </div>
-        <div class="lay-frame"><iframe src="/${gameId}/overlay/completo?editar=1" title="Ubicación"></iframe></div>
+        <div class="lay-frame"><iframe src="${window.PL_DEMO ? window.PL_DEMO.base : ''}/${gameId}/overlay/completo?editar=1" title="Ubicación"></iframe></div>
         <p class="msg lay-help">Arrastrá la pieza: se engancha al centro, a los tercios y a los márgenes seguros (con <kbd>Alt</kbd> apretado no se engancha).
           La esquina verde cambia el tamaño sin deformarla. Con la pieza elegida: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> mueven 1 px
           (con <kbd>Shift</kbd>, 10 px), <kbd>+</kbd> y <kbd>−</kbd> cambian el tamaño y <kbd>0</kbd> la vuelve a su lugar.
