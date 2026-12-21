@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.svg">
 <style>
   @font-face { font-family: Sora; src: url("/demo/app/fonts/Sora.woff2") format("woff2"); font-weight: 100 900; }
-  :root { --bg: #0b0c10; --panel: #14161c; --line: #262a33; --text: #f2f3f5; --text-2: #a3a8b3; --pl: #2f5bff; }
+  :root { --bg: #0b0c10; --panel: #14161c; --line: #262a33; --text: #f2f3f5; --text-2: #a3a8b3; --pl: #c6ff3d; --on-pl: #0b0b0d; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
   a { color: inherit; }
@@ -17,16 +17,16 @@
   .logo { display: inline-flex; align-items: center; gap: .38em; font: 800 28px/1 Sora, sans-serif; letter-spacing: -.045em; text-decoration: none; }
   .logo i { width: 1.15em; height: 1.15em; border-radius: 50%; border: .12em solid currentColor; display: inline-grid; place-items: center; }
   .logo i::after { content: ''; width: .38em; height: .38em; border-radius: 50%; background: var(--pl); box-shadow: 0 0 .5em var(--pl); }
-  .tag { font: 700 12px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; background: var(--pl); color: #fff; padding: 6px 10px; border-radius: 6px; }
+  .tag { font: 700 12px/1 system-ui; letter-spacing: .08em; text-transform: uppercase; background: var(--pl); color: var(--on-pl); padding: 6px 10px; border-radius: 6px; }
   .grow { flex: 1; }
   .time { color: var(--text-2); font-variant-numeric: tabular-nums; }
   .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-weight: 600; background: var(--panel); }
-  .btn.primary { background: var(--pl); border-color: var(--pl); color: #fff; }
+  .btn.primary { background: var(--pl); border-color: var(--pl); color: var(--on-pl); }
   h1 { font: 800 clamp(28px, 4vw, 42px)/1.1 Sora, sans-serif; letter-spacing: -.03em; margin: 36px 0 10px; }
   .lead { color: var(--text-2); max-width: 720px; margin: 0; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 26px 0 8px; padding: 0; list-style: none; counter-reset: s; }
   .steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; counter-increment: s; color: var(--text-2); }
-  .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pl); color: #fff; font-weight: 700; margin-bottom: 8px; }
+  .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pl); color: var(--on-pl); font-weight: 700; margin-bottom: 8px; }
   .steps b { color: var(--text); }
   h2 { font: 700 20px/1.2 Sora, sans-serif; margin: 40px 0 14px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }

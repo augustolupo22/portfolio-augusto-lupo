@@ -150,7 +150,7 @@
       font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
     #pl-demo-bar .t { opacity: .75; font-variant-numeric: tabular-nums; }
     #pl-demo-bar a, .pl-d-btn { color: #fff; text-decoration: none; background: rgba(255,255,255,.1); border-radius: 999px; padding: 8px 12px; font: 600 13px/1 system-ui, sans-serif; display: inline-block; }
-    #pl-demo-bar a.primary, .pl-d-btn.primary { background: #2f5bff; }
+    #pl-demo-bar a.primary, .pl-d-btn.primary { background: #c6ff3d; color: #0b0b0d; }
     #pl-demo-end { position: fixed; inset: 0; z-index: 2147483600; display: grid; place-items: center; background: rgba(8,9,12,.86); color: #fff; font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; }
     #pl-demo-end > div { max-width: 460px; }
     #pl-demo-end b { font-size: 28px; display: block; margin-bottom: 8px; }

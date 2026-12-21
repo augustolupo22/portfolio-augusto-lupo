@@ -24,11 +24,11 @@
   --font: var(--brand-font-text, "PL Texto"), "PL Texto", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--brand-font-display, "PL Titulos"), "PL Titulos", "Segoe UI Black", "Arial Black", var(--font);
 
-  /* Color de marca: por defecto el azul de Playlayer; cambia con la marca elegida */
-  --brand: #2f5bff;
-  --brand-dark: #213fb2;
-  --brand-soft: #9db2ff;
-  --on-brand: #ffffff; /* texto sobre el color de marca */
+  /* Color de marca: por defecto el verde de Playlayer; cambia con la marca elegida */
+  --brand: #c6ff3d;
+  --brand-dark: #8ab32a;
+  --brand-soft: #d4ff6b;
+  --on-brand: #111318; /* texto sobre el color de marca */
 
   /* Página de juegos y paneles del operador (fondo oscuro neutro) */
   --bg: #0b0b0d;

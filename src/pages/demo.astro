@@ -58,20 +58,20 @@ const steps = [
 
 <style>
   @font-face { font-family: 'PL Sora'; font-weight: 100 800; font-display: swap; src: url('/playlayer/Sora.woff2') format('woff2'); }
-  .pl { --pl: #2f5bff; --display: 'PL Sora', var(--sans); padding-bottom: 4rem; }
+  .pl { --pl: #c6ff3d; --on-pl: #0b0b0d; --display: 'PL Sora', var(--sans); padding-bottom: 4rem; }
   .hero { padding-top: clamp(6rem, 12vw, 8rem); }
   .crumbs { margin-bottom: 2rem; }
   h1 { font: 700 clamp(2.2rem, 5.5vw, 4rem)/1.05 var(--display); letter-spacing: -.035em; margin: .8rem 0 1rem; max-width: 18ch; }
   .lead { max-width: 60ch; font-size: 1.1rem; }
   .ctas { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem; }
-  .btn-pl { background: var(--pl); border-color: transparent; color: #fff; box-shadow: 0 12px 32px -12px rgb(47 91 255 / .95); cursor: pointer; }
-  .btn-pl:hover { background: #4870ff; }
+  .btn-pl { background: var(--pl); border-color: transparent; color: var(--on-pl); box-shadow: 0 12px 32px -12px rgb(198 255 61 / .6); cursor: pointer; }
+  .btn-pl:hover { background: #d4ff6b; }
   .btn-pl:disabled { opacity: .6; cursor: wait; }
   .msg { min-height: 1.5em; margin-top: 1rem; }
   .block { padding-block: clamp(2.5rem, 6vw, 4rem); }
   .steps3 { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
   .steps3 li { padding: 1.4rem; display: flex; flex-direction: column; gap: .4rem; }
-  .steps3 span { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--pl); color: #fff; font-weight: 700; }
+  .steps3 span { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--pl); color: var(--on-pl); font-weight: 700; }
   .steps3 p { margin: 0; }
   .fine { max-width: 70ch; font-size: .95rem; }
   @media (max-width: 760px) { .steps3 { grid-template-columns: 1fr; } }
