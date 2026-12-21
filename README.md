@@ -9,6 +9,8 @@ Portfolio de un realizador audiovisual (director de cámaras, filmmaker y fotóg
 
 El sitio se publica en Vercel: cada push a `main` genera un nuevo deploy de producción automáticamente.
 
+> El sitio también aloja **Playlayer** (`/playlayer` y `/demo`), un producto propio que no forma parte de esta entrega. Está documentado aparte en [docs/playlayer.md](docs/playlayer.md); el resto de este README se refiere solo al portfolio.
+
 ## Ejecutar
 
 Desde la raíz, con Node.js LTS (recomendado: 22.19 o posterior) y npm:
@@ -86,14 +88,13 @@ Los visitantes dejan un mensaje que se guarda en Supabase y aparece en el muro. 
 - Teclado: enlace "Saltar al contenido", foco visible en todos los controles, pestañas con flechas, visor de fotos con Escape y devolución del foco.
 - Lectores de pantalla: los roles que se "escriben" solos tienen su texto completo oculto visualmente; filtros y muro anuncian cambios con `role="status"`; las imágenes tienen texto alternativo; la credencial 3D es decorativa (`aria-hidden`) y su información está en el texto de la portada.
 - `prefers-reduced-motion`: sin 3D, sin estrellas animadas, sin escritura automática ni apariciones.
-- Contraste: texto principal #F8FAFC y secundario #A1A1AA sobre fondo #09090B. Sobre el amarillo de acento (#EAB308) el texto es oscuro (#111).
+- Contraste: texto principal #F8FAFC y secundario #A1A1AA sobre fondo #09090B. Sobre el amarillo de acento (#FACC15, y #EAB308 en su variante fuerte) el texto es oscuro (#111).
 
 ## Limitaciones conocidas y mejoras posibles
 
 - La escena 3D pesa cerca de 1,1 MB comprimida (Three.js + motor de física). Se descarga solo en escritorio, pero podría aligerarse.
 - El muro no tiene moderación automática: los mensajes se moderan a mano desde Supabase.
 - El Book XV años todavía tiene solo videos: faltan cargar las fotos.
-- La página de juegos para producciones en vivo todavía está en desarrollo.
 
 ## Créditos
 
