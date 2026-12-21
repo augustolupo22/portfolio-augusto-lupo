@@ -9,8 +9,6 @@ Portfolio de un realizador audiovisual (director de cámaras, filmmaker y fotóg
 
 El sitio se publica en Vercel: cada push a `main` genera un nuevo deploy de producción automáticamente.
 
-> El sitio también aloja **Playlayer** (`/playlayer` y `/demo`), un producto propio que no forma parte de esta entrega. Está documentado aparte en [docs/playlayer.md](docs/playlayer.md); el resto de este README se refiere solo al portfolio.
-
 ## Ejecutar
 
 Desde la raíz, con Node.js LTS (recomendado: 22.19 o posterior) y npm:

@@ -1,6 +1,6 @@
 # Playlayer
 
-> Playlayer es un producto propio que se publica dentro del mismo sitio, pero **no forma parte de la entrega del examen**. Lo que pide la consigna (componentes, fuente dinámica, estados, responsive y accesibilidad) está documentado en el [README](../README.md). Este documento existe para que el código de Playlayer que vive en el repositorio no quede sin explicar.
+> Playlayer es un producto propio que se publica dentro del mismo sitio, pero **no forma parte de la entrega del examen**. El README y el documento técnico describen solo lo que pide la consigna y no mencionan Playlayer. Este documento existe para que el código de Playlayer que vive en el repositorio no quede sin explicar.
 
 ## Qué es
 

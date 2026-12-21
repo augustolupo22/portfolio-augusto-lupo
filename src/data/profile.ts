@@ -6,7 +6,7 @@ export type Photo = { src: string; alt: string };
 export interface Education { institution: string; title: string; detail: string }
 export interface Experience { place: string; type: string; role: string; detail: string; project?: string }
 export interface Tool { name: string; short: string; color: string; use: string }
-export interface OwnProject { name: string; description: string; status: 'Publicado' | 'En desarrollo' | 'Próximamente'; url?: string; linkLabel?: string }
+export interface OwnProject { name: string; description: string; status: 'Publicado' | 'En desarrollo' | 'Próximamente'; links?: { href: string; label: string }[] }
 export interface Client { name: string; type: string; projects: string[]; extra?: string[] }
 
 export const profile = {
@@ -64,7 +64,8 @@ export const profile = {
       description: 'Sitio hecho con Astro, credencial 3D interactiva y muro de mensajes conectado a una base de datos.',
     },
     {
-      name: 'Playlayer', status: 'En desarrollo', url: '/playlayer', linkLabel: 'Conocer Playlayer',
+      name: 'Playlayer', status: 'Publicado',
+      links: [{ href: '/playlayer', label: 'Conocer Playlayer' }, { href: '/demo', label: 'Probar la demo' }],
       description: 'Juegos en vivo para streams: diez juegos con gráfica lista para el aire, manejados desde un panel, para vMix, OBS y Resolume.',
     },
   ] as OwnProject[],
