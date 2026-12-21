@@ -86,9 +86,13 @@ const bySlug = new Map(projects.map(p => [p.slug, p]));
           </div>
           <strong>{item.name}</strong>
           <p class="muted">{item.description}</p>
-          {item.url && (item.url.startsWith('/')
-            ? <a class="own-link" href={item.url}>{item.linkLabel ?? 'Ver más'} <Icon name="arrow-right" /></a>
-            : <a class="own-link" href={item.url} target="_blank" rel="noopener">{item.linkLabel ?? 'Ver código'} <Icon name="arrow-up-right" /></a>)}
+          {item.links && (
+            <div class="own-links">
+              {item.links.map(link => link.href.startsWith('/')
+                ? <a class="own-link" href={link.href}>{link.label} <Icon name="arrow-right" /></a>
+                : <a class="own-link" href={link.href} target="_blank" rel="noopener">{link.label} <Icon name="arrow-up-right" /></a>)}
+            </div>
+          )}
         </li>
       ))}
     </ul>
@@ -244,6 +248,7 @@ const bySlug = new Map(projects.map(p => [p.slug, p]));
   .entry-icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .8rem; background: rgb(234 179 8 / .14); border: 1px solid rgb(250 204 21 / .3); color: var(--accent-soft); font-size: 1.15rem; }
   .own-status { padding: .25rem .65rem; border-radius: 99px; font: 600 .7rem var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; }
   .own-live { color: #86efac; } .own-wip { color: var(--accent); } .own-soon { color: var(--muted); }
+  .own-links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
   .own-link { display: inline-flex; align-items: center; gap: .35rem; width: fit-content; color: var(--accent-soft); font-size: .88rem; font-weight: 600; }
 
   @media (max-width: 560px) {
